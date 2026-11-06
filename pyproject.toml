@@ -40,7 +40,7 @@ ignore = [
 ]
 
 [tool.pytest.ini_options]
-minversion = "8.0"
+minversion = "7.0"
 DJANGO_SETTINGS_MODULE = "config.settings.dev"
 python_files = ["test_*.py", "*_test.py"]
 testpaths = ["tests", "apps"]

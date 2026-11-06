@@ -31,10 +31,10 @@ Do phases in order. Each phase ends with: tests green · Lighthouse check · adm
 - **Accept:** all pages render, content comes from DB, no hard-coded contact/social, mobile + desktop QA.
 
 ## Phase 3 — Leads & WhatsApp
-- [ ] `whatsapp_link()` helper + per-car prefilled message templates from settings
-- [ ] Forms: Contact, Inquiry/Test-drive, Sell-your-car (≤ 5 photos, validated) via HTMX; honeypot, time-trap, rate-limit
-- [ ] Lead admin with status workflow, notes, WhatsApp/call row actions, CSV export; optional email notification
-- [ ] Success states with "Continue on WhatsApp"
+- [x] `whatsapp_link()` helper + per-car prefilled message templates from settings
+- [x] Forms: Contact, Inquiry/Test-drive, Sell-your-car (≤ 5 photos, validated) via HTMX; honeypot, time-trap, rate-limit
+- [x] Lead admin with status workflow, notes, WhatsApp/call row actions, CSV export; optional email notification
+- [x] Success states with "Continue on WhatsApp"
 - **Accept:** submit each form → lead in admin; WhatsApp links open with the right text and number.
 
 ## Phase 4 — SEO

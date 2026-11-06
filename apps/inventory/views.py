@@ -3,6 +3,7 @@ from django.db.models import Count, F, Q
 from django.views.generic import DetailView, ListView
 
 from apps.inventory.models import BodyType, Brand, Car
+from apps.leads.forms import InquiryForm
 
 
 class InventoryView(ListView):
@@ -231,6 +232,7 @@ class CarDetailView(DetailView):
                 "extra_specs_by_group": extra_specs_by_group,
                 "youtube_id": youtube_id,
                 "whatsapp_car_url": car.get_whatsapp_url(self.request),
+                "inquiry_form": InquiryForm(initial={"car": car}),
             }
         )
         return context

@@ -15,6 +15,7 @@ from apps.cms.models import (
 )
 from apps.core.models import Page
 from apps.inventory.models import BodyType, Brand, Car
+from apps.leads.forms import ContactForm, SellCarForm
 
 
 class HomeView(TemplateView):
@@ -148,6 +149,7 @@ class ContactView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["form"] = ContactForm()
         context["faqs"] = FAQ.objects.filter(is_active=True).order_by("sort_order")[:5]
         return context
 
@@ -159,6 +161,7 @@ class SellYourCarView(TemplateView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
+        context["form"] = SellCarForm()
         context["faqs"] = FAQ.objects.filter(
             is_active=True, scope__in=["sell", "global"]
         ).order_by("sort_order")

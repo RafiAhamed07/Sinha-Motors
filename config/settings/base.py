@@ -259,6 +259,7 @@ UNFOLD = {
                         "title": "All Inquiries",
                         "icon": "contact_phone",
                         "link": reverse_lazy("admin:leads_lead_changelist"),
+                        "badge": "apps.leads.admin.get_new_leads_badge",
                     },
                 ],
             },

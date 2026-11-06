@@ -89,6 +89,60 @@
 
   </div>
 
+  <!-- Contact Form & Quick Info Section -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+    <!-- Contact Form with HTMX -->
+    <div class="lg:col-span-7">
+      {% include "leads/contact_form.html" with form=form %}
+    </div>
+
+    <!-- Showroom Help & Response Promise -->
+    <div class="lg:col-span-5 space-y-6">
+      <div class="p-6 sm:p-8 rounded-card bg-ink-900 border border-ink-800 space-y-5">
+        <div class="space-y-2 border-b border-ink-800 pb-4">
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">Showroom Guarantee</span>
+          <h3 class="font-heading text-xl font-bold text-white">Why Inquire with Sinha Motors?</h3>
+        </div>
+
+        <ul class="space-y-4 text-xs sm:text-sm text-silver-300">
+          <li class="flex items-start gap-3">
+            <div class="w-6 h-6 rounded-full bg-brand-red-600/10 border border-brand-red-600/20 text-brand-red-500 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-check"></use></svg>
+            </div>
+            <div>
+              <strong class="text-white block font-semibold">Fast Response Guarantee</strong>
+              <span>Our sales team monitors messages and typically replies within 15–30 minutes during showroom hours.</span>
+            </div>
+          </li>
+
+          <li class="flex items-start gap-3">
+            <div class="w-6 h-6 rounded-full bg-brand-red-600/10 border border-brand-red-600/20 text-brand-red-500 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-check"></use></svg>
+            </div>
+            <div>
+              <strong class="text-white block font-semibold">Transparent Japanese Auction Sheets</strong>
+              <span>Direct verification of Japanese auction grade, chassis number, and genuine mileage before you commit.</span>
+            </div>
+          </li>
+
+          <li class="flex items-start gap-3">
+            <div class="w-6 h-6 rounded-full bg-brand-red-600/10 border border-brand-red-600/20 text-brand-red-500 flex items-center justify-center shrink-0 mt-0.5">
+              <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-check"></use></svg>
+            </div>
+            <div>
+              <strong class="text-white block font-semibold">Complete BRTA Ownership Support</strong>
+              <span>End-to-end paperwork handling with Bangladesh Road Transport Authority for a stress-free experience.</span>
+            </div>
+          </li>
+        </ul>
+
+        <div class="pt-2 border-t border-ink-800 text-xs text-silver-300/70">
+          Prefer instant conversation? <a href="{{ default_whatsapp_url }}" class="text-brand-green-whatsapp font-semibold hover:underline">Chat on WhatsApp now</a>.
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Google Map Section (If URL Provided) or Location Overview -->
   <div class="rounded-3xl bg-ink-900 border border-ink-800 overflow-hidden shadow-2xl">
     {% if site_settings.google_map_embed_url %}
@@ -146,3 +200,4 @@
 </div>
 
 {% endblock %}
+

@@ -212,6 +212,11 @@
             <svg class="w-4 h-4 text-brand-red-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-phone"></use></svg>
             <span>Call Showroom ({{ site_settings.phone_display|default:"+880 1711-104469" }})</span>
           </a>
+
+          <a href="#inquiry-section" 
+             class="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-ink-900 hover:bg-ink-850 text-silver-300 hover:text-white font-medium text-xs border border-ink-800 transition-colors">
+            <span>Book Test Drive / Online Inquiry</span>
+          </a>
         </div>
 
         <!-- Trust Mini-Strip -->
@@ -512,6 +517,11 @@
       </section>
     {% endif %}
 
+    <!-- Online Inquiry & Test Drive Booking Section -->
+    <section id="inquiry-section" class="max-w-3xl mx-auto pt-6">
+      {% include "leads/inquiry_form.html" with form=inquiry_form car=car %}
+    </section>
+
     <!-- Similar Inventory Showcase -->
     {% if similar_cars %}
       <section class="space-y-6 pt-6 border-t border-ink-800">
@@ -617,3 +627,4 @@
 </div>
 
 {% endblock %}
+
