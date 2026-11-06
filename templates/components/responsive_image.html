@@ -1,0 +1,19 @@
+<picture class="block w-full h-full overflow-hidden {{ css_class }}" style="background-color: {{ placeholder }};{% if aspect_ratio %} aspect-ratio: {{ aspect_ratio }};{% endif %}">
+  {% if avif_srcset %}
+    <source type="image/avif" srcset="{{ avif_srcset }}" sizes="{{ sizes }}">
+  {% endif %}
+  {% if webp_srcset %}
+    <source type="image/webp" srcset="{{ webp_srcset }}" sizes="{{ sizes }}">
+  {% endif %}
+  {% if jpeg_srcset %}
+    <source type="image/jpeg" srcset="{{ jpeg_srcset }}" sizes="{{ sizes }}">
+  {% endif %}
+  <img src="{{ src_url }}" 
+       alt="{{ alt }}" 
+       width="{{ width }}" 
+       height="{{ height }}" 
+       loading="{{ loading }}" 
+       decoding="async"
+       fetchpriority="{{ fetchpriority }}"
+       class="w-full h-full object-cover transition-opacity duration-300">
+</picture>

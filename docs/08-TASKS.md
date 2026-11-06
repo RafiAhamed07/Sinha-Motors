@@ -13,12 +13,12 @@ Do phases in order. Each phase ends with: tests green · Lighthouse check · adm
 - **Accept:** `runserver` shows branded empty home with header/footer from `SiteSettings` defaults.
 
 ## Phase 1 — Admin & Data
-- [ ] Implement all models in `04-DATA-MODEL.md` + migrations
-- [ ] Install/configure **unfold** theme at `/manage/`, branded (logo, red accent, dashboard KPIs)
-- [ ] Admin classes: sortable inlines for `CarImage`, `HeroSlide` ordering, bulk multi-image upload, filters, search, actions
-- [ ] Image pipeline (AVIF/WebP/JPEG renditions, EXIF strip, placeholder colour, slugified filenames) + `responsive_image` partial/tag
-- [ ] Groups/permissions (Manager, Sales); `django-axes` login throttling
-- [ ] Management commands: `seed_site`, `seed_hero` (imports `assets/hero*`), `seed_demo_cars` (`is_demo=True`), `purge_demo`
+- [x] Implement all models in `04-DATA-MODEL.md` + migrations
+- [x] Install/configure **unfold** theme at `/manage/`, branded (logo, red accent, dashboard KPIs)
+- [x] Admin classes: sortable inlines for `CarImage`, `HeroSlide` ordering, bulk multi-image upload, filters, search, actions
+- [x] Image pipeline (AVIF/WebP/JPEG renditions, EXIF strip, placeholder colour, slugified filenames) + `responsive_image` partial/tag
+- [x] Groups/permissions (Manager, Sales); `django-axes` login throttling
+- [x] Management commands: `seed_site`, `seed_hero` (imports `assets/hero*`), `seed_demo_cars` (`is_demo=True`), `purge_demo`
 - **Accept:** can create a car with 8 images, reorder, set cover; can upload hero slides; edit SiteSettings. See `05-ADMIN-DASHBOARD.md §6`.
 
 ## Phase 2 — Public Core Pages

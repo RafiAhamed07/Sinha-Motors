@@ -2,7 +2,40 @@ from django.contrib import admin
 from solo.admin import SingletonModelAdmin
 from unfold.admin import ModelAdmin
 
-from apps.core.models import SiteSettings
+from apps.core.models import Page, SiteSettings
+
+
+@admin.register(Page)
+class PageAdmin(ModelAdmin):
+    list_display = ["title", "slug", "is_published", "updated_at"]
+    list_filter = ["is_published"]
+    search_fields = ["title", "body"]
+    prepopulated_fields = {"slug": ("title",)}
+    fieldsets = [
+        (
+            "Page Details",
+            {
+                "fields": (
+                    ("title", "slug"),
+                    "body",
+                    "is_published",
+                )
+            },
+        ),
+        (
+            "Search Engine Optimization (SEO)",
+            {
+                "fields": (
+                    "meta_title",
+                    "meta_description",
+                    "og_image",
+                    "canonical_override",
+                    "noindex",
+                ),
+                "classes": ["collapse"],
+            },
+        ),
+    ]
 
 
 @admin.register(SiteSettings)

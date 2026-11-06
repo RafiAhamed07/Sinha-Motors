@@ -13,3 +13,7 @@ Record every deviation or non-obvious choice here (date · decision · reason ·
 | 2026-11-07 | Standalone Tailwind CLI v4 binary in bin/ for no-Node CSS pipeline | Zero Node.js runtime overhead, fast 48ms builds, tokens defined via @theme & tailwind.config.js |
 | 2026-11-07 | Self-hosted Latin woff2 variable fonts for Manrope & Playfair Display | Minimizes font bundle to ~63 KB total (target < 80 KB) and avoids external font CDN blocking |
 | 2026-11-07 | SiteSettings registered with Unfold + SingletonModelAdmin | Unfold corporate dashboard styling combined with single-row singleton enforcement |
+| 2026-11-07 | Image pipeline generating AVIF, WebP, and JPEG renditions | Ensures modern high-efficiency formats with progressive fallbacks for best mobile LCP |
+| 2026-11-07 | Multi-file upload via custom MultipleFileField on CarAdmin | Enables showroom staff to drop 10+ car photos in one action rather than individual rows |
+| 2026-11-07 | django-axes login throttling with 5 attempts & 1h lockout | Protects /manage/ admin against brute-force password discovery without third-party auth services |
+| 2026-11-07 | Demo cars tagged with is_demo=True for clean purge_demo management | Keeps demo data strictly isolated from production inventory without risk of accidental record loss |

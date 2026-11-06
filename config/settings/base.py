@@ -1,6 +1,7 @@
 from pathlib import Path
 
 import environ
+from django.urls import reverse_lazy
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
@@ -40,6 +41,7 @@ INSTALLED_APPS = [
     "solo",
     "adminsortable2",
     "import_export",
+    "axes",
     # Sinha Motors apps
     "apps.core.apps.CoreConfig",
     "apps.cms.apps.CmsConfig",
@@ -58,7 +60,20 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "axes.middleware.AxesMiddleware",
 ]
+
+AUTHENTICATION_BACKENDS = [
+    "axes.backends.AxesStandaloneBackend",
+    "django.contrib.auth.backends.ModelBackend",
+]
+
+# Login rate-limiting (django-axes)
+AXES_FAILURE_LIMIT = 5
+AXES_COOLOFF_TIME = 1  # Hours
+AXES_RESET_ON_SUCCESS = True
+AXES_LOCKOUT_CALLABLE = None
+AXES_VERBOSE = False
 
 ROOT_URLCONF = "config.urls"
 
@@ -121,6 +136,7 @@ UNFOLD = {
     "SITE_HEADER": "Sinha Motors",
     "SITE_SUBHEADER": "Corporate Dashboard",
     "SITE_SYMBOL": "speed",
+    "DASHBOARD_CALLBACK": "apps.core.dashboard.dashboard_callback",
     "SHOW_HISTORY": True,
     "SHOW_VIEW_ON_SITE": True,
     "COLORS": {
@@ -137,5 +153,147 @@ UNFOLD = {
             "900": "118 8 14",
             "950": "65 2 6",
         },
+    },
+    "SIDEBAR": {
+        "show_search": True,
+        "show_all_applications": False,
+        "navigation": [
+            {
+                "title": "Inventory",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Cars",
+                        "icon": "directions_car",
+                        "link": reverse_lazy("admin:inventory_car_changelist"),
+                    },
+                    {
+                        "title": "Brands",
+                        "icon": "stars",
+                        "link": reverse_lazy("admin:inventory_brand_changelist"),
+                    },
+                    {
+                        "title": "Car Models",
+                        "icon": "category",
+                        "link": reverse_lazy("admin:inventory_carmodel_changelist"),
+                    },
+                    {
+                        "title": "Body Types",
+                        "icon": "local_shipping",
+                        "link": reverse_lazy("admin:inventory_bodytype_changelist"),
+                    },
+                    {
+                        "title": "Features",
+                        "icon": "tune",
+                        "link": reverse_lazy("admin:inventory_feature_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Homepage",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Hero Slides",
+                        "icon": "view_carousel",
+                        "link": reverse_lazy("admin:cms_heroslide_changelist"),
+                    },
+                    {
+                        "title": "Home Sections",
+                        "icon": "dashboard_customize",
+                        "link": reverse_lazy("admin:cms_homesection_changelist"),
+                    },
+                    {
+                        "title": "Value Propositions",
+                        "icon": "verified_user",
+                        "link": reverse_lazy("admin:cms_valueprop_changelist"),
+                    },
+                    {
+                        "title": "Showroom Stats",
+                        "icon": "query_stats",
+                        "link": reverse_lazy("admin:cms_stat_changelist"),
+                    },
+                    {
+                        "title": "Testimonials",
+                        "icon": "rate_review",
+                        "link": reverse_lazy("admin:cms_testimonial_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Content",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Services",
+                        "icon": "build",
+                        "link": reverse_lazy("admin:cms_service_changelist"),
+                    },
+                    {
+                        "title": "Blog Posts",
+                        "icon": "article",
+                        "link": reverse_lazy("admin:blog_post_changelist"),
+                    },
+                    {
+                        "title": "Static Pages",
+                        "icon": "description",
+                        "link": reverse_lazy("admin:core_page_changelist"),
+                    },
+                    {
+                        "title": "Team Members",
+                        "icon": "badge",
+                        "link": reverse_lazy("admin:cms_teammember_changelist"),
+                    },
+                    {
+                        "title": "FAQs",
+                        "icon": "quiz",
+                        "link": reverse_lazy("admin:cms_faq_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Leads & CRM",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "All Inquiries",
+                        "icon": "contact_phone",
+                        "link": reverse_lazy("admin:leads_lead_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Settings",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Site Settings",
+                        "icon": "settings",
+                        "link": reverse_lazy("admin:core_sitesettings_changelist"),
+                    },
+                    {
+                        "title": "SEO Redirects",
+                        "icon": "alt_route",
+                        "link": reverse_lazy("admin:seo_redirect_changelist"),
+                    },
+                ],
+            },
+            {
+                "title": "Users & Access",
+                "separator": True,
+                "items": [
+                    {
+                        "title": "Staff Accounts",
+                        "icon": "manage_accounts",
+                        "link": reverse_lazy("admin:auth_user_changelist"),
+                    },
+                    {
+                        "title": "Roles & Groups",
+                        "icon": "admin_panel_settings",
+                        "link": reverse_lazy("admin:auth_group_changelist"),
+                    },
+                ],
+            },
+        ],
     },
 }
