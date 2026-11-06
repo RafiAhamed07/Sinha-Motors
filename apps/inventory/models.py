@@ -2,6 +2,7 @@ from typing import Optional
 
 from django.core.validators import MinValueValidator
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -36,6 +37,9 @@ class Brand(TimeStampedModel, SEOMixin):
 
     def __str__(self) -> str:
         return self.name
+
+    def get_absolute_url(self) -> str:
+        return reverse("brand_detail", kwargs={"slug": self.slug})
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -89,6 +93,9 @@ class BodyType(TimeStampedModel):
 
     def __str__(self) -> str:
         return self.name
+
+    def get_absolute_url(self) -> str:
+        return reverse("inventory:body_type_detail", kwargs={"slug": self.slug})
 
     def save(self, *args, **kwargs):
         if not self.slug:
@@ -431,6 +438,41 @@ class Car(TimeStampedModel, SEOMixin):
             return 0
         diff = self.original_price_bdt - self.price_bdt
         return int(round((diff / self.original_price_bdt) * 100))
+
+    def get_absolute_url(self) -> str:
+        return reverse("inventory:car_detail", kwargs={"slug": self.slug})
+
+    def get_whatsapp_url(self, request=None) -> str:
+        """Build direct WhatsApp wa.me link with prefilled car details."""
+        from apps.core.models import SiteSettings
+        from apps.core.utils import whatsapp_link
+
+        try:
+            settings = SiteSettings.get_solo()
+            tpl = (
+                settings.whatsapp_car_message_template
+                or "Hello Sinha Motors, I'm interested in the {year} {brand} {model} ({price}). {url}"
+            )
+            number = settings.whatsapp_number
+        except Exception:
+            tpl = "Hello Sinha Motors, I'm interested in the {year} {brand} {model} ({price}). {url}"
+            number = "8801711104469"
+
+        price_str = f"৳ {self.price_bdt:,.0f}" if self.price_bdt else "Call for price"
+        if request:
+            full_url = request.build_absolute_uri(self.get_absolute_url())
+        else:
+            full_url = self.get_absolute_url()
+
+        message = tpl.format(
+            year=self.year,
+            brand=self.brand.name if self.brand else "",
+            model=self.model.name if self.model else "",
+            price=price_str,
+            car=self.title,
+            url=full_url,
+        )
+        return whatsapp_link(text=message, number=number)
 
 
 class CarImage(TimeStampedModel):

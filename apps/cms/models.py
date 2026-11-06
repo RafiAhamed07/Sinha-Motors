@@ -1,5 +1,6 @@
 from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
+from django.urls import reverse
 
 from apps.core.models import SEOMixin, TimeStampedModel
 
@@ -258,6 +259,9 @@ class Service(TimeStampedModel, SEOMixin):
 
     def __str__(self) -> str:
         return self.title
+
+    def get_absolute_url(self) -> str:
+        return reverse("cms:service_detail", kwargs={"slug": self.slug})
 
 
 class Testimonial(TimeStampedModel):

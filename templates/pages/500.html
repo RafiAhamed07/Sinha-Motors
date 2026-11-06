@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}System Error (500) | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+
+{% block content %}
+<div class="min-h-[70vh] flex items-center justify-center py-20 px-4 sm:px-6 lg:px-8 text-center">
+  <div class="max-w-xl mx-auto space-y-6">
+    
+    <div class="font-heading text-8xl sm:text-9xl font-bold text-transparent bg-clip-text bg-gradient-to-r from-ink-700 to-brand-red-600 tracking-tight select-none">
+      500
+    </div>
+
+    <div class="space-y-3">
+      <h1 class="font-heading text-2xl sm:text-3xl font-bold text-white">
+        Temporary Showroom Server Error
+      </h1>
+      <p class="text-sm sm:text-base text-silver-300 leading-relaxed">
+        Our technical team has been notified. In the meantime, our sales advisors are live and ready to help you directly on WhatsApp or over the phone.
+      </p>
+    </div>
+
+    <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-3">
+      <a href="{{ default_whatsapp_url }}" 
+         target="_blank" 
+         rel="noopener noreferrer" 
+         class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-brand-green-whatsapp hover:brightness-105 text-white font-semibold text-xs transition-all shadow-lg shadow-brand-green-whatsapp/25">
+        <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use></svg>
+        <span>Message Showroom on WhatsApp</span>
+      </a>
+
+      <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" 
+         class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-ink-900 hover:bg-ink-800 text-silver-300 hover:text-white font-semibold text-xs border border-ink-700 transition-colors">
+        <span>Call Hotline</span>
+      </a>
+
+      <a href="{% url 'core:home' %}" 
+         class="w-full sm:w-auto inline-flex items-center justify-center px-6 py-3.5 rounded-full bg-ink-800 hover:bg-ink-700 text-white font-semibold text-xs transition-colors">
+        <span>Back to Home</span>
+      </a>
+    </div>
+
+  </div>
+</div>
+{% endblock %}

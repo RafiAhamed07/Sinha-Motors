@@ -22,12 +22,12 @@ Do phases in order. Each phase ends with: tests green · Lighthouse check · adm
 - **Accept:** can create a car with 8 images, reorder, set cover; can upload hero slides; edit SiteSettings. See `05-ADMIN-DASHBOARD.md §6`.
 
 ## Phase 2 — Public Core Pages
-- [ ] Home: hero slideshow (Embla, crossfade, progress, swipe, a11y, LCP preload), quick-search, all `HomeSection` blocks driven by DB order/toggles
-- [ ] Car card component with **all-image slideshow**, lazy slide loading, badges, WhatsApp button
-- [ ] Inventory `/cars/`: HTMX filters + sort + pagination, `hx-push-url`, crawlable fallback links, empty state
-- [ ] Car detail: gallery + lightbox, specs, features, description, video facade, EMI calculator, similar cars, sticky mobile CTA bar, share
-- [ ] Brand & body-type landing pages
-- [ ] About, Services (+detail), Contact, Legal pages, Blog list/detail, branded 404/500
+- [x] Home: hero slideshow (Embla, crossfade, progress, swipe, a11y, LCP preload), quick-search, all `HomeSection` blocks driven by DB order/toggles
+- [x] Car card component with **all-image slideshow**, lazy slide loading, badges, WhatsApp button
+- [x] Inventory `/cars/`: HTMX filters + sort + pagination, `hx-push-url`, crawlable fallback links, empty state
+- [x] Car detail: gallery + lightbox, specs, features, description, video facade, EMI calculator, similar cars, sticky mobile CTA bar, share
+- [x] Brand & body-type landing pages
+- [x] About, Services (+detail), Contact, Legal pages, Blog list/detail, branded 404/500
 - **Accept:** all pages render, content comes from DB, no hard-coded contact/social, mobile + desktop QA.
 
 ## Phase 3 — Leads & WhatsApp

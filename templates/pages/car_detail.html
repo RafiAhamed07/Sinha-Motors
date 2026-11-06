@@ -1,0 +1,619 @@
+{% extends "base.html" %}
+{% load static currency_tags image_tags %}
+
+{% block title %}{{ car.meta_title|default:car.title }} | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+{% block meta_description %}{{ car.meta_description }}{% endblock %}
+
+{% block extra_head %}
+  {% if car.cover_image and car.cover_image.image %}
+    <link rel="preload" as="image" href="{{ car.cover_image.image.url }}" fetchpriority="high">
+  {% endif %}
+{% endblock %}
+
+{% block content %}
+
+<!-- Breadcrumbs Header -->
+<div class="border-b border-ink-800 bg-ink-950/80 py-4">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <nav class="flex items-center gap-2 text-xs text-silver-300" aria-label="Breadcrumb">
+      <a href="{% url 'core:home' %}" class="hover:text-white transition-colors">Home</a>
+      <svg class="w-3 h-3 text-ink-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+      <a href="{% url 'inventory:inventory' %}" class="hover:text-white transition-colors">Inventory</a>
+      <svg class="w-3 h-3 text-ink-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+      <a href="{{ car.brand.get_absolute_url }}" class="hover:text-white transition-colors">{{ car.brand.name }}</a>
+      <svg class="w-3 h-3 text-ink-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+      <span class="text-white font-medium truncate max-w-xs">{{ car.title }}</span>
+    </nav>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 lg:py-12"
+     x-data="{
+       activeImageIdx: 0,
+       totalImages: {{ car.images.count|default:1 }},
+       lightboxOpen: false,
+       nextImage() { this.activeImageIdx = (this.activeImageIdx + 1) % this.totalImages },
+       prevImage() { this.activeImageIdx = (this.activeImageIdx - 1 + this.totalImages) % this.totalImages },
+       copied: false,
+       copyLink() {
+         navigator.clipboard.writeText(window.location.href);
+         this.copied = true;
+         setTimeout(() => { this.copied = false }, 2500);
+       }
+     }"
+     @keydown.escape.window="lightboxOpen = false"
+     @keydown.arrow-left.window="if (lightboxOpen) prevImage()"
+     @keydown.arrow-right.window="if (lightboxOpen) nextImage()">
+
+  <!-- Top Showcase: Gallery (Left) & Quick Summary / CTAs (Right) -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+    
+    <!-- Gallery Column (7 cols) -->
+    <div class="lg:col-span-7 space-y-4">
+      
+      <!-- Main High-Res Viewer -->
+      <div class="relative w-full aspect-[4/3] rounded-media bg-ink-900 border border-ink-800 overflow-hidden shadow-2xl group select-none">
+        {% if car.images.exists %}
+          {% for img in car.images.all %}
+            <div class="absolute inset-0 w-full h-full transition-opacity duration-300"
+                 x-show="activeImageIdx === {{ forloop.counter0 }}"
+                 {% if not forloop.first %}x-cloak{% endif %}
+                 style="background-color: {{ img.placeholder|default:'#15151B' }};">
+              {% responsive_image img alt=img.alt loading="eager" fetchpriority="high" sizes="(max-width: 1024px) 100vw, 60vw" css_class="w-full h-full object-cover cursor-zoom-in" %}
+              <!-- Zoom trigger overlay -->
+              <button type="button" 
+                      @click="lightboxOpen = true" 
+                      class="absolute inset-0 w-full h-full focus:outline-none" 
+                      aria-label="Enlarge photo"></button>
+            </div>
+          {% endfor %}
+        {% else %}
+          <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
+            <img src="{% static 'img/logo.png' %}" alt="{{ car.title }}" class="h-12 w-auto opacity-30 mb-3 object-contain">
+            <span class="text-xs text-silver-300">Showroom photos coming soon</span>
+          </div>
+        {% endif %}
+
+        <!-- Top Badges -->
+        <div class="absolute top-4 left-4 z-10 flex flex-wrap gap-2 pointer-events-none">
+          {% if car.status == "sold" %}
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-brand-red-700 text-white shadow-lg">SOLD</span>
+          {% elif car.status == "reserved" %}
+            <span class="px-3 py-1 rounded-full text-xs font-bold bg-status-warning text-ink-950 shadow-lg">RESERVED</span>
+          {% endif %}
+          <span class="px-3 py-1 rounded-full text-xs font-semibold bg-ink-950/80 backdrop-blur text-silver-100 border border-ink-700">
+            {{ car.get_condition_display }}
+          </span>
+          {% if car.is_featured %}
+            <span class="px-3 py-1 rounded-full text-xs font-semibold bg-brand-red-600 text-white shadow-lg">Featured</span>
+          {% endif %}
+        </div>
+
+        <!-- Fullscreen Expand Button -->
+        {% if car.images.exists %}
+          <button type="button" 
+                  @click="lightboxOpen = true"
+                  class="absolute top-4 right-4 z-10 p-2.5 rounded-full bg-ink-950/80 hover:bg-brand-red-600 text-white backdrop-blur border border-ink-700 transition-colors shadow-lg focus:outline-none focus:ring-2 focus:ring-brand-red-500"
+                  aria-label="Open Fullscreen Gallery">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 3.75v4.5m0-4.5h4.5m-4.5 0L9 9M3.75 20.25v-4.5m0 4.5h4.5m-4.5 0L9 15M20.25 3.75h-4.5m4.5 0v4.5m0-4.5L15 9m5.25 11.25h-4.5m4.5 0v-4.5m0 4.5L15 15"/>
+            </svg>
+          </button>
+        {% endif %}
+
+        <!-- Viewer Arrows (Hover) -->
+        {% if car.images.count > 1 %}
+          <div class="absolute inset-y-0 left-3 z-10 flex items-center">
+            <button type="button"
+                    @click.stop="prevImage()"
+                    class="w-10 h-10 rounded-full bg-ink-950/80 hover:bg-brand-red-600 text-white flex items-center justify-center backdrop-blur border border-ink-700 opacity-80 hover:opacity-100 transition-all focus:outline-none shadow-xl"
+                    aria-label="Previous Image">
+              <svg class="w-5 h-5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-left"></use></svg>
+            </button>
+          </div>
+
+          <div class="absolute inset-y-0 right-3 z-10 flex items-center">
+            <button type="button"
+                    @click.stop="nextImage()"
+                    class="w-10 h-10 rounded-full bg-ink-950/80 hover:bg-brand-red-600 text-white flex items-center justify-center backdrop-blur border border-ink-700 opacity-80 hover:opacity-100 transition-all focus:outline-none shadow-xl"
+                    aria-label="Next Image">
+              <svg class="w-5 h-5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+            </button>
+          </div>
+
+          <!-- Active Slide Counter -->
+          <div class="absolute bottom-4 right-4 z-10 pointer-events-none">
+            <span x-text="(activeImageIdx + 1) + ' / ' + totalImages"
+                  class="px-3 py-1 rounded-full bg-ink-950/80 backdrop-blur border border-ink-700 text-xs font-semibold text-white tracking-wide shadow-lg">
+              1 / {{ car.images.count }}
+            </span>
+          </div>
+        {% endif %}
+
+      </div>
+
+      <!-- Thumbnails Strip -->
+      {% if car.images.count > 1 %}
+        <div class="flex items-center gap-3 overflow-x-auto pb-2 scrollbar-none select-none">
+          {% for img in car.images.all %}
+            <button type="button"
+                    @click="activeImageIdx = {{ forloop.counter0 }}"
+                    :class="activeImageIdx === {{ forloop.counter0 }} ? 'ring-2 ring-brand-red-500 scale-95 border-transparent' : 'opacity-70 hover:opacity-100 border-ink-800'"
+                    class="relative w-20 sm:w-24 aspect-[4/3] rounded-xl overflow-hidden bg-ink-900 border transition-all shrink-0 focus:outline-none"
+                    aria-label="View photo {{ forloop.counter }}">
+              {% responsive_image img alt=img.alt loading="lazy" sizes="100px" css_class="w-full h-full object-cover" %}
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+
+    </div>
+
+    <!-- Summary & Commercial Information (5 cols) -->
+    <div class="lg:col-span-5 space-y-6">
+      
+      <!-- Title & Stock ID -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-3">
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ car.year }} {{ car.brand.name }}
+          </span>
+          {% if car.stock_number %}
+            <span class="text-xs px-2.5 py-0.5 rounded bg-ink-800 border border-ink-700 text-silver-300 font-mono">
+              Stock #{{ car.stock_number }}
+            </span>
+          {% endif %}
+        </div>
+
+        <h1 class="font-heading text-2xl sm:text-3xl lg:text-4xl font-bold text-white tracking-tight leading-tight">
+          {{ car.title }}
+        </h1>
+
+        {% if car.short_description %}
+          <p class="text-sm text-silver-300 leading-relaxed pt-1">{{ car.short_description }}</p>
+        {% endif %}
+      </div>
+
+      <!-- Pricing Card -->
+      <div class="p-6 rounded-card bg-ink-900 border border-ink-800 space-y-4">
+        <div class="flex items-baseline justify-between flex-wrap gap-2">
+          <div>
+            <span class="block text-xs uppercase tracking-wider text-silver-300 font-semibold mb-1">Asking Price</span>
+            <span class="font-heading text-3xl sm:text-4xl font-bold text-white">
+              {{ car.price_bdt|bdt }}
+            </span>
+            {% if car.price_note %}
+              <span class="text-xs text-silver-300 ml-2 font-medium">({{ car.price_note }})</span>
+            {% endif %}
+          </div>
+
+          {% if car.is_discounted %}
+            <div class="text-right">
+              <span class="block text-xs line-through text-ink-500">{{ car.original_price_bdt|bdt }}</span>
+              <span class="inline-block mt-0.5 px-2 py-0.5 rounded bg-brand-red-600/20 text-brand-red-500 text-xs font-bold">
+                Save {{ car.discount_percent }}%
+              </span>
+            </div>
+          {% endif %}
+        </div>
+
+        <!-- Primary WhatsApp CTA -->
+        <div class="pt-2 space-y-3">
+          <a href="{{ whatsapp_car_url }}" 
+             target="_blank" 
+             rel="noopener noreferrer"
+             class="w-full inline-flex items-center justify-center gap-3 px-6 py-4 rounded-full bg-brand-green-whatsapp hover:brightness-110 text-white font-semibold text-base transition-all duration-200 shadow-xl shadow-brand-green-whatsapp/30">
+            <svg class="w-5 h-5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use></svg>
+            <span>Inquire on WhatsApp</span>
+          </a>
+
+          <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" 
+             class="w-full inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-ink-800 hover:bg-ink-700 text-white font-semibold text-sm border border-ink-700 transition-colors">
+            <svg class="w-4 h-4 text-brand-red-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-phone"></use></svg>
+            <span>Call Showroom ({{ site_settings.phone_display|default:"+880 1711-104469" }})</span>
+          </a>
+        </div>
+
+        <!-- Trust Mini-Strip -->
+        <div class="pt-3 border-t border-ink-800/80 grid grid-cols-2 gap-3 text-xs text-silver-300">
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-brand-red-500 shrink-0" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-shield-check"></use></svg>
+            <span>Verified BRTA Papers</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <svg class="w-4 h-4 text-brand-red-500 shrink-0" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-car"></use></svg>
+            <span>Inspection Certified</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Key Quick Specs Grid -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 p-4 rounded-card bg-ink-900/60 border border-ink-800 text-xs">
+        <div class="space-y-1">
+          <span class="text-silver-300 block">Registration</span>
+          <span class="font-semibold text-white">{% if car.registration_year %}{{ car.registration_year }}{% else %}Unregistered{% endif %}</span>
+        </div>
+        <div class="space-y-1">
+          <span class="text-silver-300 block">Mileage</span>
+          <span class="font-semibold text-white">{{ car.mileage_km|format_km }}</span>
+        </div>
+        <div class="space-y-1">
+          <span class="text-silver-300 block">Fuel</span>
+          <span class="font-semibold text-white capitalize">{{ car.fuel }}</span>
+        </div>
+        <div class="space-y-1">
+          <span class="text-silver-300 block">Transmission</span>
+          <span class="font-semibold text-white capitalize">{{ car.transmission }}</span>
+        </div>
+      </div>
+
+      <!-- Share Widget -->
+      <div class="flex items-center justify-between pt-2 text-xs text-silver-300">
+        <span class="font-medium">Share this vehicle:</span>
+        <div class="flex items-center gap-2">
+          <!-- WhatsApp Share -->
+          <a href="https://api.whatsapp.com/send?text={{ car.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" 
+             target="_blank" 
+             rel="noopener noreferrer" 
+             class="p-2 rounded-full bg-ink-800 hover:bg-brand-green-whatsapp text-silver-300 hover:text-white transition-colors"
+             aria-label="Share on WhatsApp">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use></svg>
+          </a>
+          <!-- Facebook Share -->
+          <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" 
+             target="_blank" 
+             rel="noopener noreferrer" 
+             class="p-2 rounded-full bg-ink-800 hover:bg-brand-red-600 text-silver-300 hover:text-white transition-colors"
+             aria-label="Share on Facebook">
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-facebook"></use></svg>
+          </a>
+          <!-- Copy Link -->
+          <button type="button" 
+                  @click="copyLink()" 
+                  class="px-3 py-1 rounded-full bg-ink-800 hover:bg-ink-700 text-silver-300 hover:text-white transition-colors flex items-center gap-1.5"
+                  aria-label="Copy Page Link">
+            <span x-text="copied ? 'Copied!' : 'Copy Link'">Copy Link</span>
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Detailed Sections: Specs, Features, Description, Video, EMI Calculator -->
+  <div class="mt-16 space-y-16">
+
+    <!-- Specifications Table -->
+    <section class="space-y-6">
+      <div class="border-b border-ink-800 pb-3">
+        <h2 class="font-heading text-2xl font-bold text-white">Technical Specifications</h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-3">
+        
+        <!-- Standard Specs -->
+        <div class="divide-y divide-ink-800/80 text-sm">
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Brand</span><span class="font-semibold text-white">{{ car.brand.name }}</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Model</span><span class="font-semibold text-white">{{ car.model.name }}</span></div>
+          {% if car.trim %}<div class="py-2.5 flex justify-between"><span class="text-silver-300">Package / Trim</span><span class="font-semibold text-white">{{ car.trim }}</span></div>{% endif %}
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Model Year</span><span class="font-semibold text-white">{{ car.year }}</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Body Type</span><span class="font-semibold text-white">{{ car.body_type.name }}</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Condition</span><span class="font-semibold text-white capitalize">{{ car.condition }}</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Origin</span><span class="font-semibold text-white">{{ car.origin_country }}</span></div>
+        </div>
+
+        <div class="divide-y divide-ink-800/80 text-sm">
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Mileage</span><span class="font-semibold text-white">{{ car.mileage_km|format_km }}</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Fuel Type</span><span class="font-semibold text-white capitalize">{{ car.fuel }}</span></div>
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Transmission</span><span class="font-semibold text-white capitalize">{{ car.transmission }}</span></div>
+          {% if car.engine_cc %}<div class="py-2.5 flex justify-between"><span class="text-silver-300">Engine Displacement</span><span class="font-semibold text-white">{{ car.engine_cc }} cc</span></div>{% endif %}
+          <div class="py-2.5 flex justify-between"><span class="text-silver-300">Drive Type</span><span class="font-semibold text-white uppercase">{{ car.drive }}</span></div>
+          {% if car.color_exterior %}<div class="py-2.5 flex justify-between"><span class="text-silver-300">Exterior Color</span><span class="font-semibold text-white">{{ car.color_exterior }}</span></div>{% endif %}
+          {% if car.color_interior %}<div class="py-2.5 flex justify-between"><span class="text-silver-300">Interior Color</span><span class="font-semibold text-white">{{ car.color_interior }}</span></div>{% endif %}
+        </div>
+
+      </div>
+
+      <!-- Extra Custom Specs if configured by staff -->
+      {% if extra_specs_by_group %}
+        <div class="mt-8 space-y-6">
+          {% for group_name, specs in extra_specs_by_group.items %}
+            <div class="p-6 rounded-card bg-ink-900 border border-ink-800 space-y-4">
+              <h3 class="text-sm font-bold uppercase tracking-wider text-brand-red-500">{{ group_name }}</h3>
+              <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 text-sm">
+                {% for sp in specs %}
+                  <div class="flex flex-col">
+                    <span class="text-xs text-silver-300">{{ sp.label }}</span>
+                    <span class="font-semibold text-white mt-0.5">{{ sp.value }}</span>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </section>
+
+    <!-- Features & Equipment Checklist -->
+    {% if features_by_group %}
+      <section class="space-y-6">
+        <div class="border-b border-ink-800 pb-3">
+          <h2 class="font-heading text-2xl font-bold text-white">Features & Equipment</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for group_label, features in features_by_group.items %}
+            <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 space-y-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-brand-red-500">{{ group_label }}</h3>
+              <ul class="space-y-2 text-sm text-silver-100">
+                {% for f in features %}
+                  <li class="flex items-center gap-2">
+                    <svg class="w-4 h-4 text-brand-red-500 shrink-0" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-check"></use></svg>
+                    <span>{{ f.name }}</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- Vehicle Description / Rich Text -->
+    {% if car.description %}
+      <section class="space-y-4">
+        <div class="border-b border-ink-800 pb-3">
+          <h2 class="font-heading text-2xl font-bold text-white">Vehicle Overview & History</h2>
+        </div>
+        <div class="prose prose-invert max-w-none text-silver-300 leading-relaxed text-sm sm:text-base space-y-4">
+          {{ car.description|linebreaks }}
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- Video Facade (YouTube On-Demand Load) -->
+    {% if youtube_id %}
+      <section class="space-y-4" x-data="{ playVideo: false }">
+        <div class="border-b border-ink-800 pb-3">
+          <h2 class="font-heading text-2xl font-bold text-white">Video Walkaround</h2>
+        </div>
+        <div class="relative w-full aspect-video rounded-card bg-ink-900 border border-ink-800 overflow-hidden shadow-2xl">
+          <template x-if="!playVideo">
+            <div class="absolute inset-0 cursor-pointer group" @click="playVideo = true">
+              <img src="https://img.youtube.com/vi/{{ youtube_id }}/maxresdefault.jpg" 
+                   alt="{{ car.title }} video thumbnail"
+                   class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+              <div class="absolute inset-0 bg-black/40 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                <div class="w-16 h-16 rounded-full bg-brand-red-600 text-white flex items-center justify-center shadow-2xl group-hover:scale-110 transition-transform">
+                  <svg class="w-8 h-8 fill-current ml-1" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                </div>
+              </div>
+            </div>
+          </template>
+          <template x-if="playVideo">
+            <iframe class="w-full h-full"
+                    src="https://www.youtube-nocookie.com/embed/{{ youtube_id }}?autoplay=1"
+                    title="{{ car.title }} Walkaround"
+                    allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                    allowfullscreen></iframe>
+          </template>
+        </div>
+      </section>
+    {% endif %}
+
+    <!-- Interactive EMI Estimator (Client-Side Alpine) -->
+    {% if car.price_bdt %}
+      <section class="p-6 sm:p-8 rounded-3xl bg-ink-900 border border-ink-800 space-y-6"
+               x-data="{
+                 carPrice: {{ car.price_bdt|stringformat:'.0f' }},
+                 downPercent: 30,
+                 tenureYears: 4,
+                 interestRate: {{ site_settings.emi_default_rate|default:'9.50' }},
+                 get downPayment() {
+                   return Math.round(this.carPrice * (this.downPercent / 100));
+                 },
+                 get loanAmount() {
+                   return this.carPrice - this.downPayment;
+                 },
+                 get monthlyRate() {
+                   return (this.interestRate / 100) / 12;
+                 },
+                 get totalMonths() {
+                   return this.tenureYears * 12;
+                 },
+                 get monthlyInstallment() {
+                   if (this.loanAmount <= 0) return 0;
+                   const r = this.monthlyRate;
+                   const n = this.totalMonths;
+                   const emi = (this.loanAmount * r * Math.pow(1 + r, n)) / (Math.pow(1 + r, n) - 1);
+                   return Math.round(emi);
+                 },
+                 formatBdt(val) {
+                   return '৳ ' + Math.round(val).toLocaleString('en-IN');
+                 }
+               }">
+
+        <div class="border-b border-ink-800 pb-4">
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">Financial Planning</span>
+          <h2 class="font-heading text-2xl font-bold text-white mt-1">Car Loan & EMI Estimator</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          
+          <!-- Controls (7 cols) -->
+          <div class="lg:col-span-7 space-y-6">
+            
+            <!-- Down Payment Slider -->
+            <div class="space-y-2">
+              <div class="flex justify-between text-xs text-silver-300">
+                <span class="font-semibold uppercase tracking-wider">Down Payment (<span x-text="downPercent"></span>%)</span>
+                <span class="text-white font-bold" x-text="formatBdt(downPayment)"></span>
+              </div>
+              <input type="range" 
+                     min="10" 
+                     max="70" 
+                     step="5" 
+                     x-model="downPercent" 
+                     class="w-full h-2 bg-ink-950 rounded-lg appearance-none cursor-pointer accent-brand-red-600">
+              <div class="flex justify-between text-[11px] text-ink-500">
+                <span>10% (Min)</span>
+                <span>70% (Max)</span>
+              </div>
+            </div>
+
+            <!-- Loan Tenure Buttons -->
+            <div class="space-y-2">
+              <span class="block text-xs font-semibold uppercase tracking-wider text-silver-300">Loan Tenure</span>
+              <div class="grid grid-cols-5 gap-2">
+                <template x-for="y in [1, 2, 3, 4, 5]" :key="y">
+                  <button type="button"
+                          @click="tenureYears = y"
+                          :class="tenureYears === y ? 'bg-brand-red-600 text-white border-brand-red-600' : 'bg-ink-950 text-silver-300 border-ink-700 hover:border-silver-300'"
+                          class="py-2.5 rounded-xl border text-xs font-bold transition-all text-center focus:outline-none"
+                          x-text="y + (y === 1 ? ' Year' : ' Years')"></button>
+                </template>
+              </div>
+            </div>
+
+            <!-- Interest Rate Display -->
+            <div class="flex items-center justify-between text-xs text-silver-300 pt-2 border-t border-ink-800">
+              <span>Estimated Bank Interest Rate</span>
+              <span class="font-bold text-white" x-text="interestRate + '% p.a.'"></span>
+            </div>
+
+          </div>
+
+          <!-- Result Display Card (5 cols) -->
+          <div class="lg:col-span-5 p-6 rounded-2xl bg-ink-950 border border-ink-800 text-center space-y-4">
+            <span class="text-xs font-semibold uppercase tracking-widest text-silver-300">Estimated Monthly Installment</span>
+            <div class="font-heading text-3xl sm:text-4xl font-bold text-brand-red-500 tracking-tight"
+                 x-text="formatBdt(monthlyInstallment)">
+            </div>
+            <div class="text-xs text-silver-300 space-y-1">
+              <div>Loan Principal: <span class="font-semibold text-white" x-text="formatBdt(loanAmount)"></span></div>
+              <div>Duration: <span class="font-semibold text-white" x-text="totalMonths + ' Months'"></span></div>
+            </div>
+            <div class="pt-2">
+              <a href="{{ whatsapp_car_url }}" 
+                 target="_blank" 
+                 rel="noopener noreferrer" 
+                 class="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-full bg-brand-red-600 hover:bg-brand-red-700 text-white font-semibold text-xs transition-colors shadow-lg shadow-brand-red-600/30">
+                <span>Apply for Finance Guidance</span>
+              </a>
+            </div>
+            <p class="text-[11px] text-ink-500 leading-tight">
+              {{ site_settings.emi_disclaimer|default:"Calculations are indicative and subject to individual bank approval and current Bangladesh Bank policy." }}
+            </p>
+          </div>
+
+        </div>
+
+      </section>
+    {% endif %}
+
+    <!-- Similar Inventory Showcase -->
+    {% if similar_cars %}
+      <section class="space-y-6 pt-6 border-t border-ink-800">
+        <div class="flex items-center justify-between">
+          <h2 class="font-heading text-2xl font-bold text-white">Similar Vehicles in Stock</h2>
+          <a href="{% url 'inventory:inventory' %}?brand={{ car.brand.slug }}" 
+             class="text-xs font-semibold text-brand-red-500 hover:text-white transition-colors inline-flex items-center gap-1">
+            <span>More {{ car.brand.name }}</span>
+            <svg class="w-3.5 h-3.5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+          </a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for sc in similar_cars %}
+            {% include "components/car_card.html" with car=sc %}
+          {% endfor %}
+        </div>
+      </section>
+    {% endif %}
+
+  </div>
+
+  <!-- Fullscreen Lightbox Modal (Swipe + Keyboard Nav) -->
+  <div x-show="lightboxOpen"
+       x-cloak
+       class="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col justify-between p-4 sm:p-6"
+       role="dialog"
+       aria-modal="true"
+       aria-label="Fullscreen Vehicle Gallery">
+    
+    <!-- Lightbox Header -->
+    <div class="flex items-center justify-between text-white z-10">
+      <span class="text-xs sm:text-sm font-semibold truncate">{{ car.title }} (<span x-text="(activeImageIdx + 1) + '/' + totalImages"></span>)</span>
+      <button type="button" 
+              @click="lightboxOpen = false" 
+              class="p-2 rounded-full bg-ink-900 border border-ink-700 text-silver-300 hover:text-white" 
+              aria-label="Close Lightbox">
+        <svg class="w-6 h-6" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-close"></use></svg>
+      </button>
+    </div>
+
+    <!-- Active Image Container -->
+    <div class="relative flex-grow flex items-center justify-center my-4 overflow-hidden select-none">
+      {% for img in car.images.all %}
+        <div class="max-h-full max-w-full flex items-center justify-center transition-opacity duration-300"
+             x-show="activeImageIdx === {{ forloop.counter0 }}">
+          <img src="{{ img.image.url }}" 
+               alt="{{ img.alt }}" 
+               class="max-h-[80vh] max-w-full object-contain rounded-xl shadow-2xl">
+        </div>
+      {% endfor %}
+
+      <!-- Prev / Next Overlays -->
+      {% if car.images.count > 1 %}
+        <button type="button" 
+                @click="prevImage()" 
+                class="absolute left-2 sm:left-6 p-3 rounded-full bg-ink-950/70 hover:bg-brand-red-600 text-white backdrop-blur border border-ink-700 focus:outline-none" 
+                aria-label="Previous Photo">
+          <svg class="w-6 h-6" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-left"></use></svg>
+        </button>
+        <button type="button" 
+                @click="nextImage()" 
+                class="absolute right-2 sm:right-6 p-3 rounded-full bg-ink-950/70 hover:bg-brand-red-600 text-white backdrop-blur border border-ink-700 focus:outline-none" 
+                aria-label="Next Photo">
+          <svg class="w-6 h-6" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+        </button>
+      {% endif %}
+    </div>
+
+    <!-- Lightbox Thumbnails Strip -->
+    {% if car.images.count > 1 %}
+      <div class="flex items-center justify-center gap-2 overflow-x-auto py-2 z-10">
+        {% for img in car.images.all %}
+          <button type="button" 
+                  @click="activeImageIdx = {{ forloop.counter0 }}" 
+                  :class="activeImageIdx === {{ forloop.counter0 }} ? 'ring-2 ring-brand-red-500 scale-105' : 'opacity-50 hover:opacity-100'"
+                  class="w-16 h-12 rounded-lg overflow-hidden border border-ink-700 transition-all focus:outline-none shrink-0">
+            <img src="{{ img.image.url }}" alt="{{ img.alt }}" class="w-full h-full object-cover">
+          </button>
+        {% endfor %}
+      </div>
+    {% endif %}
+
+  </div>
+
+</div>
+
+<!-- Sticky Mobile Action Bar (Mobile Only) -->
+<div class="fixed bottom-0 inset-x-0 z-40 lg:hidden bg-ink-950/95 backdrop-blur border-t border-ink-800 p-3 flex items-center gap-2 shadow-2xl">
+  <a href="{{ whatsapp_car_url }}" 
+     target="_blank" 
+     rel="noopener noreferrer" 
+     class="flex-1 inline-flex items-center justify-center gap-2 py-3 rounded-full bg-brand-green-whatsapp text-white font-semibold text-xs shadow-lg shadow-brand-green-whatsapp/20">
+    <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use></svg>
+    <span>WhatsApp Showroom</span>
+  </a>
+
+  <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" 
+     class="px-4 py-3 rounded-full bg-ink-900 border border-ink-700 text-brand-red-500 font-semibold text-xs flex items-center justify-center"
+     aria-label="Call Showroom">
+    <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-phone"></use></svg>
+  </a>
+</div>
+
+{% endblock %}

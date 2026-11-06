@@ -1,90 +1,667 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static currency_tags image_tags %}
 
 {% block title %}{{ site_settings.site_name|default:"Sinha Motors" }} — Hand-Picked Cars in Bangladesh{% endblock %}
 
+{% block extra_head %}
+  {% if first_slide and first_slide.image %}
+    <link rel="preload" as="image" href="{{ first_slide.image.url }}" fetchpriority="high">
+  {% endif %}
+{% endblock %}
+
 {% block content %}
-<section class="relative min-h-[85vh] flex items-center justify-center bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 py-20 px-4 sm:px-6 lg:px-8 border-b border-ink-800/60 overflow-hidden">
-  
-  <!-- Subtle background glow -->
-  <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
-    <div class="w-[600px] h-[600px] bg-brand-red-600/5 rounded-full blur-3xl"></div>
-  </div>
 
-  <div class="relative max-w-4xl mx-auto text-center space-y-8">
-    
-    <!-- Eyebrow Badge -->
-    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ink-800 border border-ink-700 text-xs font-semibold uppercase tracking-widest text-brand-red-500">
-      <span>{{ site_settings.tagline|default:"Drive Your Next Chapter" }}</span>
-    </div>
+{% for section in sections %}
 
-    <!-- Main H1 Headline -->
-    <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight">
-      Hand-Picked Cars. <br class="hidden sm:inline">
-      <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-silver-100 to-silver-300">
-        Honest Paperwork.
-      </span>
-    </h1>
+  {# ========================================================================= #}
+  {# 1. HERO SLIDESHOW #}
+  {# ========================================================================= #}
+  {% if section.key == "hero" %}
+    {% if hero_slides %}
+      <section class="relative w-full min-h-[85vh] lg:min-h-[90vh] bg-ink-950 overflow-hidden flex items-center"
+               x-data="{
+                 activeSlide: 0,
+                 totalSlides: {{ hero_slides|length }},
+                 autoplayTimer: null,
+                 startAutoplay() {
+                   this.stopAutoplay();
+                   if (this.totalSlides > 1) {
+                     this.autoplayTimer = setInterval(() => { this.nextSlide(); }, 6000);
+                   }
+                 },
+                 stopAutoplay() {
+                   if (this.autoplayTimer) clearInterval(this.autoplayTimer);
+                 },
+                 nextSlide() {
+                   this.activeSlide = (this.activeSlide + 1) % this.totalSlides;
+                 },
+                 prevSlide() {
+                   this.activeSlide = (this.activeSlide - 1 + this.totalSlides) % this.totalSlides;
+                 },
+                 goToSlide(idx) {
+                   this.activeSlide = idx;
+                   this.startAutoplay();
+                 }
+               }"
+               x-init="startAutoplay()"
+               @mouseenter="stopAutoplay()"
+               @mouseleave="startAutoplay()"
+               role="region"
+               aria-roledescription="carousel"
+               aria-label="Sinha Motors Hero Showcase">
 
-    <!-- Subtitle -->
-    <p class="max-w-2xl mx-auto text-base sm:text-lg text-silver-300 leading-relaxed">
-      {{ site_settings.footer_about_text|default:"Sinha Motors is a trusted premium automobile dealership in Bangladesh, offering hand-picked reconditioned and pre-owned vehicles with transparent paperwork." }}
-    </p>
+        <!-- Slides Track -->
+        <div class="absolute inset-0 w-full h-full">
+          {% for slide in hero_slides %}
+            <div class="absolute inset-0 w-full h-full transition-opacity duration-1000 ease-in-out"
+                 x-show="activeSlide === {{ forloop.counter0 }}"
+                 {% if not forloop.first %}x-cloak{% endif %}
+                 role="group"
+                 aria-roledescription="slide"
+                 aria-label="Slide {{ forloop.counter }} of {{ hero_slides|length }}">
 
-    <!-- CTAs -->
-    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
-      <a href="{{ default_whatsapp_url }}" 
-         target="_blank" 
-         rel="noopener noreferrer" 
-         class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-brand-green-whatsapp hover:brightness-110 text-white font-semibold text-base transition-all duration-200 shadow-xl shadow-brand-green-whatsapp/25">
-        <svg class="w-5 h-5" aria-hidden="true">
-          <use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use>
-        </svg>
-        <span>Chat on WhatsApp</span>
-      </a>
+              <!-- Background Image with Ken-Burns scale effect -->
+              <div class="absolute inset-0 w-full h-full overflow-hidden">
+                {% if slide.renditions and slide.renditions.jpeg %}
+                  {% responsive_image slide alt=slide.alt loading="eager" fetchpriority="high" sizes="100vw" css_class="w-full h-full object-cover object-center scale-105 transition-transform duration-7000 ease-out" %}
+                {% elif slide.image %}
+                  <img src="{{ slide.image.url }}" 
+                       alt="{{ slide.alt }}" 
+                       class="w-full h-full object-cover object-center scale-105 transition-transform duration-7000 ease-out"
+                       {% if forloop.first %}fetchpriority="high" loading="eager"{% else %}loading="lazy"{% endif %}>
+                {% endif %}
+              </div>
 
-      <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" 
-         class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-ink-800 hover:bg-ink-700 text-white font-semibold text-base border border-ink-700 transition-all duration-200">
-        <svg class="w-5 h-5 text-brand-red-500" aria-hidden="true">
-          <use href="{% static 'icons/sprite.svg' %}#icon-phone"></use>
-        </svg>
-        <span>{{ site_settings.phone_display|default:"+880 1711-104469" }}</span>
-      </a>
-    </div>
+              <!-- Dark Gradient Legibility Overlay (Configured Opacity) -->
+              <div class="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/70 to-ink-950/40"
+                   style="opacity: {{ slide.overlay_opacity|default:50 }}%;"></div>
+              <div class="absolute inset-0 bg-gradient-to-r from-ink-950/90 via-ink-950/50 to-transparent"></div>
 
-    <!-- Value Prop Pillars -->
-    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-12 text-left">
-      <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 flex items-start gap-3.5">
-        <svg class="w-6 h-6 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
-          <use href="{% static 'icons/sprite.svg' %}#icon-shield-check"></use>
-        </svg>
-        <div>
-          <h2 class="text-sm font-semibold text-white">Verified Documents</h2>
-          <p class="text-xs text-silver-300 mt-1">100% authentic BRTA registration and duty paperwork.</p>
+              <!-- Slide Content Overlay -->
+              <div class="relative max-w-7xl mx-auto h-full px-5 sm:px-8 flex flex-col justify-center pb-24 sm:pb-32 pt-20">
+                <div class="max-w-3xl space-y-5 {% if slide.text_align == 'center' %}mx-auto text-center{% else %}text-left{% endif %}">
+                  
+                  <!-- Eyebrow -->
+                  {% if slide.eyebrow %}
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-ink-900/80 border border-ink-700 backdrop-blur text-xs font-semibold uppercase tracking-widest text-brand-red-500 shadow-md">
+                      <span class="w-1.5 h-1.5 rounded-full bg-brand-red-500 animate-pulse"></span>
+                      <span>{{ slide.eyebrow }}</span>
+                    </div>
+                  {% endif %}
+
+                  <!-- Main Headline (h1 only on the first slide for SEO) -->
+                  {% if forloop.first %}
+                    <h1 class="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.15]">
+                      {{ slide.headline }}
+                    </h1>
+                  {% else %}
+                    <h2 class="font-heading text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.15]">
+                      {{ slide.headline }}
+                    </h2>
+                  {% endif %}
+
+                  <!-- Subheadline -->
+                  {% if slide.subheadline %}
+                    <p class="text-base sm:text-lg lg:text-xl text-silver-100/90 max-w-2xl font-light leading-relaxed">
+                      {{ slide.subheadline }}
+                    </p>
+                  {% endif %}
+
+                  <!-- CTAs -->
+                  <div class="flex flex-wrap items-center gap-4 pt-3 {% if slide.text_align == 'center' %}justify-center{% endif %}">
+                    {% if slide.primary_cta_label and slide.primary_cta_url %}
+                      <a href="{{ slide.primary_cta_url }}" 
+                         class="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-brand-red-600 hover:bg-brand-red-700 text-white font-semibold text-sm transition-all duration-200 shadow-xl shadow-brand-red-600/30 hover:scale-[1.02]">
+                        <span>{{ slide.primary_cta_label }}</span>
+                        <svg class="w-4 h-4" aria-hidden="true">
+                          <use href="{% static 'icons/sprite.svg' %}#icon-arrow-right"></use>
+                        </svg>
+                      </a>
+                    {% endif %}
+
+                    {% if slide.secondary_cta_label %}
+                      <a href="{% if slide.secondary_cta_url %}{{ slide.secondary_cta_url }}{% else %}{{ default_whatsapp_url }}{% endif %}" 
+                         target="{% if not slide.secondary_cta_url %}_blank{% endif %}"
+                         rel="noopener noreferrer"
+                         class="inline-flex items-center justify-center gap-2.5 px-6 py-3.5 rounded-full bg-brand-green-whatsapp/90 hover:bg-brand-green-whatsapp text-white font-semibold text-sm backdrop-blur transition-all duration-200 shadow-lg shadow-brand-green-whatsapp/20">
+                        <svg class="w-4 h-4" aria-hidden="true">
+                          <use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use>
+                        </svg>
+                        <span>{{ slide.secondary_cta_label }}</span>
+                      </a>
+                    {% endif %}
+                  </div>
+
+                </div>
+              </div>
+
+            </div>
+          {% endfor %}
         </div>
+
+        <!-- Navigation Arrows (Desktop) -->
+        {% if hero_slides|length > 1 %}
+          <div class="hidden sm:flex absolute inset-y-0 left-6 z-30 items-center">
+            <button type="button" 
+                    @click="prevSlide()"
+                    class="w-12 h-12 rounded-full bg-ink-950/60 hover:bg-brand-red-600 text-white flex items-center justify-center backdrop-blur border border-ink-700 transition-all focus:outline-none focus:ring-2 focus:ring-brand-red-500 shadow-xl"
+                    aria-label="Previous Slide">
+              <svg class="w-5 h-5" aria-hidden="true">
+                <use href="{% static 'icons/sprite.svg' %}#icon-chevron-left"></use>
+              </svg>
+            </button>
+          </div>
+
+          <div class="hidden sm:flex absolute inset-y-0 right-6 z-30 items-center">
+            <button type="button" 
+                    @click="nextSlide()"
+                    class="w-12 h-12 rounded-full bg-ink-950/60 hover:bg-brand-red-600 text-white flex items-center justify-center backdrop-blur border border-ink-700 transition-all focus:outline-none focus:ring-2 focus:ring-brand-red-500 shadow-xl"
+                    aria-label="Next Slide">
+              <svg class="w-5 h-5" aria-hidden="true">
+                <use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use>
+              </svg>
+            </button>
+          </div>
+
+          <!-- Slide Progress Bar Dots -->
+          <div class="absolute bottom-16 sm:bottom-20 inset-x-0 z-30 flex items-center justify-center gap-2 pointer-events-auto">
+            {% for slide in hero_slides %}
+              <button type="button" 
+                      @click="goToSlide({{ forloop.counter0 }})" 
+                      class="h-1.5 rounded-full transition-all duration-300 focus:outline-none"
+                      :class="activeSlide === {{ forloop.counter0 }} ? 'w-8 bg-brand-red-500' : 'w-2 bg-white/40 hover:bg-white/70'"
+                      aria-label="Go to slide {{ forloop.counter }}"></button>
+            {% endfor %}
+          </div>
+        {% endif %}
+
+      </section>
+    {% else %}
+      <!-- Fallback Hero Banner when no hero slides exist -->
+      <section class="relative min-h-[75vh] flex items-center justify-center bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 py-20 px-4 sm:px-6 lg:px-8 border-b border-ink-800/60 overflow-hidden text-center">
+        <div class="relative max-w-4xl mx-auto space-y-6">
+          <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ink-800 border border-ink-700 text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            <span>{{ site_settings.tagline|default:"Drive Your Next Chapter" }}</span>
+          </div>
+          <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight">
+            Hand-Picked Cars. <br class="hidden sm:inline">
+            <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-silver-100 to-silver-300">
+              Honest Paperwork.
+            </span>
+          </h1>
+          <p class="max-w-2xl mx-auto text-base sm:text-lg text-silver-300 leading-relaxed">
+            {{ site_settings.footer_about_text|default:"Sinha Motors is a trusted premium automobile dealership in Bangladesh, offering hand-picked reconditioned and pre-owned vehicles with transparent paperwork." }}
+          </p>
+          <div class="pt-4 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <a href="{% url 'inventory:inventory' %}" class="px-8 py-3.5 rounded-full bg-brand-red-600 hover:bg-brand-red-700 text-white font-semibold text-sm transition-colors shadow-lg shadow-brand-red-600/30">
+              Browse Cars
+            </a>
+            <a href="{{ default_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="px-8 py-3.5 rounded-full bg-brand-green-whatsapp text-white font-semibold text-sm shadow-lg shadow-brand-green-whatsapp/20">
+              Chat on WhatsApp
+            </a>
+          </div>
+        </div>
+      </section>
+    {% endif %}
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 2. QUICK SEARCH FLOATING BAR #}
+  {# ========================================================================= #}
+  {% if section.key == "quick_search" %}
+    <div class="relative z-30 max-w-6xl mx-auto px-4 sm:px-6 -mt-10 sm:-mt-14 mb-16">
+      <div class="rounded-2xl bg-ink-900 border border-ink-700 p-4 sm:p-6 shadow-2xl shadow-black/80 backdrop-blur-xl">
+        <form method="GET" action="{% url 'inventory:inventory' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 items-end">
+          
+          <!-- Brand -->
+          <div>
+            <label for="qs-brand" class="block text-xs font-semibold uppercase tracking-wider text-silver-300 mb-1.5">Brand</label>
+            <select id="qs-brand" name="brand" class="w-full bg-ink-950 border border-ink-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red-500 transition-colors">
+              <option value="">All Brands</option>
+              {% for b in all_brands %}
+                <option value="{{ b.slug }}">{{ b.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Body Type -->
+          <div>
+            <label for="qs-body" class="block text-xs font-semibold uppercase tracking-wider text-silver-300 mb-1.5">Body Type</label>
+            <select id="qs-body" name="body" class="w-full bg-ink-950 border border-ink-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red-500 transition-colors">
+              <option value="">All Body Types</option>
+              {% for bt in body_types %}
+                <option value="{{ bt.slug }}">{{ bt.name }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Condition -->
+          <div>
+            <label for="qs-condition" class="block text-xs font-semibold uppercase tracking-wider text-silver-300 mb-1.5">Condition</label>
+            <select id="qs-condition" name="condition" class="w-full bg-ink-950 border border-ink-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red-500 transition-colors">
+              <option value="">All Conditions</option>
+              <option value="reconditioned">Reconditioned</option>
+              <option value="used">Used / Pre-Owned</option>
+              <option value="new">Brand New</option>
+            </select>
+          </div>
+
+          <!-- Price Range -->
+          <div>
+            <label for="qs-price" class="block text-xs font-semibold uppercase tracking-wider text-silver-300 mb-1.5">Max Price (BDT)</label>
+            <select id="qs-price" name="price_max" class="w-full bg-ink-950 border border-ink-700 rounded-xl px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-brand-red-500 transition-colors">
+              <option value="">Any Budget</option>
+              <option value="3000000">Under ৳ 30 Lakh</option>
+              <option value="5000000">Under ৳ 50 Lakh</option>
+              <option value="8000000">Under ৳ 80 Lakh</option>
+              <option value="12000000">Under ৳ 1.2 Crore</option>
+              <option value="20000000">Under ৳ 2 Crore</option>
+            </select>
+          </div>
+
+          <!-- Submit Button -->
+          <div>
+            <button type="submit" 
+                    class="w-full inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-brand-red-600 hover:bg-brand-red-700 text-white font-semibold text-sm transition-all duration-200 shadow-lg shadow-brand-red-600/30">
+              <svg class="w-4 h-4" aria-hidden="true">
+                <use href="{% static 'icons/sprite.svg' %}#icon-search"></use>
+              </svg>
+              <span>Search Cars</span>
+            </button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 3. FEATURED VEHICLES GRID #}
+  {# ========================================================================= #}
+  {% if section.key == "featured" and featured_cars %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ section.eyebrow|default:"Hand-Picked" }}
+          </span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white mt-1">
+            {{ section.title|default:"Featured Vehicles" }}
+          </h2>
+          {% if section.subtitle %}
+            <p class="text-sm text-silver-300 mt-2 max-w-xl">{{ section.subtitle }}</p>
+          {% endif %}
+        </div>
+        <a href="{% url 'inventory:inventory' %}?sort=newest" 
+           class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red-500 hover:text-white transition-colors">
+          <span>View All Inventory</span>
+          <svg class="w-4 h-4" aria-hidden="true">
+            <use href="{% static 'icons/sprite.svg' %}#icon-arrow-right"></use>
+          </svg>
+        </a>
       </div>
 
-      <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 flex items-start gap-3.5">
-        <svg class="w-6 h-6 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
-          <use href="{% static 'icons/sprite.svg' %}#icon-car"></use>
-        </svg>
-        <div>
-          <h2 class="text-sm font-semibold text-white">Inspected Vehicles</h2>
-          <p class="text-xs text-silver-300 mt-1">Multi-point checked condition and verified auction grade.</p>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for car in featured_cars %}
+          {% include "components/car_card.html" with car=car %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 4. BROWSE BY BRAND #}
+  {# ========================================================================= #}
+  {% if section.key == "brands" and featured_brands %}
+    <section class="border-y border-ink-800 bg-ink-900/40 py-12 lg:py-16">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-8">
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ section.eyebrow|default:"Top Manufacturers" }}
+          </span>
+          <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white mt-1">
+            {{ section.title|default:"Browse by Brand" }}
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+          {% for b in featured_brands %}
+            <a href="{{ b.get_absolute_url }}" 
+               class="group p-5 rounded-xl bg-ink-900 border border-ink-800 hover:border-brand-red-600/50 flex flex-col items-center justify-center text-center transition-all duration-200 hover:-translate-y-0.5 shadow-sm">
+              {% if b.logo %}
+                <img src="{{ b.logo.url }}" alt="{{ b.name }}" class="h-10 w-auto object-contain filter grayscale group-hover:grayscale-0 transition-all opacity-80 group-hover:opacity-100 mb-2">
+              {% else %}
+                <div class="w-10 h-10 rounded-full bg-ink-800 text-brand-red-500 font-bold flex items-center justify-center mb-2">
+                  {{ b.name|slice:":1" }}
+                </div>
+              {% endif %}
+              <span class="text-sm font-medium text-silver-300 group-hover:text-white transition-colors">
+                {{ b.name }}
+              </span>
+            </a>
+          {% endfor %}
         </div>
       </div>
+    </section>
+  {% endif %}
 
-      <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 flex items-start gap-3.5">
-        <svg class="w-6 h-6 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
-          <use href="{% static 'icons/sprite.svg' %}#icon-pin"></use>
-        </svg>
-        <div>
-          <h2 class="text-sm font-semibold text-white">Dhaka Showroom</h2>
-          <p class="text-xs text-silver-300 mt-1">Visit us in person or get high-res video walkarounds.</p>
+  {# ========================================================================= #}
+  {# 5. BROWSE BY BODY TYPE #}
+  {# ========================================================================= #}
+  {% if section.key == "body_types" and body_types %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="text-center max-w-xl mx-auto mb-10">
+        <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+          {{ section.eyebrow|default:"Tailored to Your Lifestyle" }}
+        </span>
+        <h2 class="font-heading text-3xl font-bold text-white mt-1">
+          {{ section.title|default:"Browse by Body Type" }}
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+        {% for bt in body_types %}
+          <a href="{{ bt.get_absolute_url }}" 
+             class="group p-5 rounded-card bg-ink-900 border border-ink-800 hover:border-brand-red-600/60 flex flex-col items-center text-center transition-all duration-200 hover:-translate-y-1">
+            <div class="w-12 h-12 rounded-xl bg-ink-800 border border-ink-700/80 flex items-center justify-center text-brand-red-500 group-hover:bg-brand-red-600 group-hover:text-white transition-colors mb-3">
+              <svg class="w-6 h-6" aria-hidden="true">
+                <use href="{% static 'icons/sprite.svg' %}#icon-car"></use>
+              </svg>
+            </div>
+            <h3 class="text-sm font-semibold text-white">{{ bt.name }}</h3>
+            {% if bt.car_count %}
+              <span class="text-xs text-silver-300 mt-1">{{ bt.car_count }} available</span>
+            {% endif %}
+          </a>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 6. WHY SINHA MOTORS (VALUE PROPS) #}
+  {# ========================================================================= #}
+  {% if section.key == "why_us" and value_props %}
+    <section class="bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 border-y border-ink-800 py-16 lg:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-2xl mx-auto mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ section.eyebrow|default:"Trust & Transparency" }}
+          </span>
+          <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white mt-1">
+            {{ section.title|default:"Why Sinha Motors" }}
+          </h2>
+          <p class="text-sm text-silver-300 mt-2">
+            {{ section.subtitle|default:"We believe buying a car should be exciting and dependable. Every car is hand-picked with transparent documentation." }}
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+          {% for vp in value_props %}
+            <div class="p-6 rounded-card bg-ink-900 border border-ink-800 hover:border-ink-700 transition-colors flex flex-col justify-between">
+              <div class="space-y-4">
+                <div class="w-12 h-12 rounded-xl bg-brand-red-600/10 border border-brand-red-600/20 text-brand-red-500 flex items-center justify-center">
+                  <svg class="w-6 h-6" aria-hidden="true">
+                    <use href="{% static 'icons/sprite.svg' %}#icon-{{ vp.icon|default:'shield-check' }}"></use>
+                  </svg>
+                </div>
+                <h3 class="text-lg font-bold text-white">{{ vp.title }}</h3>
+                <p class="text-sm text-silver-300 leading-relaxed">{{ vp.text }}</p>
+              </div>
+            </div>
+          {% endfor %}
         </div>
       </div>
-    </div>
+    </section>
+  {% endif %}
 
-  </div>
-</section>
+  {# ========================================================================= #}
+  {# 7. SHOWROOM STATS COUNTER #}
+  {# ========================================================================= #}
+  {% if section.key == "stats" and stats %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        {% for st in stats %}
+          <div class="p-6 rounded-card bg-ink-900/60 border border-ink-800">
+            <span class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
+              {{ st.value }}{{ st.suffix }}
+            </span>
+            <p class="text-xs sm:text-sm font-medium text-silver-300 uppercase tracking-wider mt-2">
+              {{ st.label }}
+            </p>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 8. AUTOMOTIVE SERVICES #}
+  {# ========================================================================= #}
+  {% if section.key == "services" and services %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-t border-ink-800/80">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ section.eyebrow|default:"Full-Service Dealership" }}
+          </span>
+          <h2 class="font-heading text-3xl font-bold text-white mt-1">
+            {{ section.title|default:"Our Automotive Services" }}
+          </h2>
+          {% if section.subtitle %}
+            <p class="text-sm text-silver-300 mt-1 max-w-xl">{{ section.subtitle }}</p>
+          {% endif %}
+        </div>
+        <a href="{% url 'cms:service_list' %}" 
+           class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red-500 hover:text-white transition-colors">
+          <span>All Services</span>
+          <svg class="w-4 h-4" aria-hidden="true">
+            <use href="{% static 'icons/sprite.svg' %}#icon-arrow-right"></use>
+          </svg>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for s in services %}
+          <div class="p-6 rounded-card bg-ink-900 border border-ink-800 hover:border-brand-red-600/50 transition-all flex flex-col justify-between">
+            <div class="space-y-3">
+              <div class="w-10 h-10 rounded-lg bg-ink-800 text-brand-red-500 flex items-center justify-center">
+                <svg class="w-5 h-5" aria-hidden="true">
+                  <use href="{% static 'icons/sprite.svg' %}#icon-{{ s.icon|default:'wrench' }}"></use>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-white">{{ s.title }}</h3>
+              <p class="text-sm text-silver-300 line-clamp-3 leading-relaxed">{{ s.summary }}</p>
+            </div>
+            <div class="pt-5 mt-4 border-t border-ink-800">
+              <a href="{{ s.get_absolute_url }}" class="inline-flex items-center gap-1 text-xs font-semibold text-brand-red-500 hover:text-white transition-colors">
+                <span>Learn More</span>
+                <svg class="w-3.5 h-3.5" aria-hidden="true">
+                  <use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use>
+                </svg>
+              </a>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 9. LATEST ARRIVALS #}
+  {# ========================================================================= #}
+  {% if section.key == "latest" and latest_cars %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16 border-t border-ink-800/80">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+        <div>
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ section.eyebrow|default:"Fresh In Showroom" }}
+          </span>
+          <h2 class="font-heading text-3xl font-bold text-white mt-1">
+            {{ section.title|default:"Latest Arrivals" }}
+          </h2>
+        </div>
+        <a href="{% url 'inventory:inventory' %}?sort=newest" 
+           class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-red-500 hover:text-white transition-colors">
+          <span>Explore All Cars</span>
+          <svg class="w-4 h-4" aria-hidden="true">
+            <use href="{% static 'icons/sprite.svg' %}#icon-arrow-right"></use>
+          </svg>
+        </a>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for car in latest_cars %}
+          {% include "components/car_card.html" with car=car %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 10. TESTIMONIALS CAROUSEL #}
+  {# ========================================================================= #}
+  {% if section.key == "testimonials" and testimonials %}
+    <section class="bg-ink-900/60 border-y border-ink-800 py-16 lg:py-20">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="text-center max-w-xl mx-auto mb-12">
+          <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+            {{ section.eyebrow|default:"Happy Owners" }}
+          </span>
+          <h2 class="font-heading text-3xl font-bold text-white mt-1">
+            {{ section.title|default:"What Our Clients Say" }}
+          </h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {% for t in testimonials %}
+            <div class="p-6 rounded-card bg-ink-900 border border-ink-800 flex flex-col justify-between space-y-4">
+              <div class="space-y-3">
+                <!-- Stars -->
+                <div class="flex items-center gap-1 text-status-warning">
+                  {% for i in "12345" %}
+                    <svg class="w-4 h-4 fill-current" aria-hidden="true">
+                      <use href="{% static 'icons/sprite.svg' %}#icon-star"></use>
+                    </svg>
+                  {% endfor %}
+                </div>
+                <p class="text-sm text-silver-300 italic leading-relaxed">“{{ t.quote }}”</p>
+              </div>
+
+              <div class="pt-4 border-t border-ink-800 flex items-center justify-between">
+                <div>
+                  <h3 class="text-sm font-bold text-white">{{ t.name }}</h3>
+                  {% if t.role_or_location %}
+                    <p class="text-xs text-silver-300">{{ t.role_or_location }}</p>
+                  {% endif %}
+                </div>
+                {% if t.car_purchased %}
+                  <span class="text-xs px-2.5 py-1 rounded bg-ink-800 text-silver-300">
+                    {{ t.car_purchased }}
+                  </span>
+                {% endif %}
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 11. SHOWROOM VIDEO SPOTLIGHT #}
+  {# ========================================================================= #}
+  {% if section.key == "video" %}
+    <section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+      <div class="rounded-3xl bg-gradient-to-r from-ink-900 via-ink-850 to-ink-900 border border-ink-700 p-8 lg:p-12 overflow-hidden shadow-2xl">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+              {{ section.eyebrow|default:"Showroom Experience" }}
+            </span>
+            <h2 class="font-heading text-3xl sm:text-4xl font-bold text-white leading-tight">
+              {{ section.title|default:"Experience Sinha Motors Virtually or in Person" }}
+            </h2>
+            <p class="text-sm sm:text-base text-silver-300 leading-relaxed">
+              {{ section.subtitle|default:"Watch high-definition vehicle walkarounds and stay connected across our social channels for every fresh port arrival and showroom update." }}
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              {% if site_settings.youtube_url %}
+                <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-red-600 hover:bg-red-700 text-white text-xs font-semibold transition-colors">
+                  <svg class="w-4 h-4 fill-current"><use href="{% static 'icons/sprite.svg' %}#icon-youtube"></use></svg>
+                  <span>YouTube Channel</span>
+                </a>
+              {% endif %}
+              {% if site_settings.facebook_url %}
+                <a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink-800 hover:bg-ink-700 text-white text-xs font-semibold border border-ink-700 transition-colors">
+                  <svg class="w-4 h-4 fill-current"><use href="{% static 'icons/sprite.svg' %}#icon-facebook"></use></svg>
+                  <span>Facebook</span>
+                </a>
+              {% endif %}
+              {% if site_settings.instagram_url %}
+                <a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener noreferrer" 
+                   class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-ink-800 hover:bg-ink-700 text-white text-xs font-semibold border border-ink-700 transition-colors">
+                  <svg class="w-4 h-4 fill-none stroke-current stroke-2"><use href="{% static 'icons/sprite.svg' %}#icon-instagram"></use></svg>
+                  <span>Instagram</span>
+                </a>
+              {% endif %}
+            </div>
+          </div>
+
+          <div class="lg:col-span-5 flex items-center justify-center">
+            <div class="w-full aspect-video rounded-2xl bg-ink-950 border border-ink-800 flex flex-col items-center justify-center p-6 text-center relative overflow-hidden group">
+              <img src="{% static 'img/logo.png' %}" alt="Sinha Motors" class="h-12 w-auto opacity-40 mb-3 object-contain">
+              <span class="text-xs font-semibold text-silver-300">Certified Quality Inspection</span>
+              <span class="text-[11px] text-ink-500 mt-1">Visit our Dhaka showroom for live test-drives</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+  {# ========================================================================= #}
+  {# 12. WHATSAPP CTA BAND #}
+  {# ========================================================================= #}
+  {% if section.key == "cta" %}
+    <section class="bg-gradient-to-b from-ink-950 to-ink-900 border-t border-ink-800 py-16 lg:py-20 text-center">
+      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+          {{ section.eyebrow|default:"Direct Showroom Communication" }}
+        </span>
+        <h2 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white leading-tight">
+          {{ section.title|default:"Talk to Us on WhatsApp" }}
+        </h2>
+        <p class="text-sm sm:text-base text-silver-300 max-w-2xl mx-auto leading-relaxed">
+          {{ section.subtitle|default:"Looking for a specific model or need auction sheet verification? Message us directly on WhatsApp — our sales advisors reply fast." }}
+        </p>
+
+        <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+          <a href="{{ default_whatsapp_url }}" 
+             target="_blank" 
+             rel="noopener noreferrer" 
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-brand-green-whatsapp hover:brightness-110 text-white font-semibold text-base transition-all duration-200 shadow-xl shadow-brand-green-whatsapp/30">
+            <svg class="w-5 h-5" aria-hidden="true">
+              <use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use>
+            </svg>
+            <span>Message on WhatsApp</span>
+          </a>
+
+          <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" 
+             class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-full bg-ink-800 hover:bg-ink-700 text-white font-semibold text-base border border-ink-700 transition-all duration-200">
+            <svg class="w-5 h-5 text-brand-red-500" aria-hidden="true">
+              <use href="{% static 'icons/sprite.svg' %}#icon-phone"></use>
+            </svg>
+            <span>{{ site_settings.phone_display|default:"+880 1711-104469" }}</span>
+          </a>
+        </div>
+      </div>
+    </section>
+  {% endif %}
+
+{% endfor %}
+
 {% endblock %}

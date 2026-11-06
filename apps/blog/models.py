@@ -1,6 +1,7 @@
 import math
 
 from django.db import models
+from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
 
@@ -77,6 +78,9 @@ class Post(TimeStampedModel, SEOMixin):
 
     def __str__(self) -> str:
         return self.title
+
+    def get_absolute_url(self) -> str:
+        return reverse("blog:post_detail", kwargs={"slug": self.slug})
 
     def compute_reading_time(self) -> int:
         words = len(self.body.split())

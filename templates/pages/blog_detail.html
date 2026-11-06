@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ post.meta_title|default:post.title }} | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+{% block meta_description %}{{ post.meta_description|default:post.excerpt }}{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="border-b border-ink-800 bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 py-12 lg:py-16">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 space-y-4">
+    
+    <nav class="flex items-center gap-2 text-xs text-silver-300" aria-label="Breadcrumb">
+      <a href="{% url 'core:home' %}" class="hover:text-white transition-colors">Home</a>
+      <svg class="w-3 h-3 text-ink-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+      <a href="{% url 'blog:post_list' %}" class="hover:text-white transition-colors">Blog</a>
+      <svg class="w-3 h-3 text-ink-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+      <span class="text-white font-medium truncate max-w-xs">{{ post.title }}</span>
+    </nav>
+
+    {% if post.category %}
+      <span class="inline-block text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+        {{ post.category.name }}
+      </span>
+    {% endif %}
+
+    <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight leading-tight">
+      {{ post.title }}
+    </h1>
+
+    <div class="flex items-center gap-4 text-xs text-silver-300 pt-2 border-t border-ink-800/80">
+      <span>By <strong class="text-white font-medium">{{ post.author_name }}</strong></span>
+      <span>•</span>
+      <span>{{ post.published_at|date:"F d, Y" }}</span>
+      <span>•</span>
+      <span>{{ post.reading_time_minutes }} min read</span>
+    </div>
+
+  </div>
+</div>
+
+<div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-10 lg:py-16 space-y-12">
+  
+  <!-- Cover Image -->
+  {% if post.cover_image %}
+    <div class="aspect-[16/9] rounded-3xl overflow-hidden bg-ink-900 border border-ink-800 shadow-2xl">
+      <img src="{{ post.cover_image.url }}" alt="{{ post.alt|default:post.title }}" class="w-full h-full object-cover">
+    </div>
+  {% endif %}
+
+  <!-- Article Body -->
+  <article class="prose prose-invert max-w-none text-silver-300 text-base sm:text-lg leading-relaxed space-y-6">
+    {{ post.body|linebreaks }}
+  </article>
+
+  <!-- Share Bar -->
+  <div class="p-6 rounded-2xl bg-ink-900 border border-ink-800 flex flex-col sm:flex-row items-center justify-between gap-4">
+    <span class="text-sm font-semibold text-white">Share this guide with other car enthusiasts:</span>
+    <div class="flex items-center gap-3">
+      <a href="https://api.whatsapp.com/send?text={{ post.title|urlencode }}%20{{ request.build_absolute_uri|urlencode }}" 
+         target="_blank" 
+         rel="noopener noreferrer" 
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-brand-green-whatsapp text-white text-xs font-semibold shadow-md">
+        <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use></svg>
+        <span>WhatsApp</span>
+      </a>
+      <a href="https://www.facebook.com/sharer/sharer.php?u={{ request.build_absolute_uri|urlencode }}" 
+         target="_blank" 
+         rel="noopener noreferrer" 
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-ink-800 hover:bg-ink-700 text-white text-xs font-semibold border border-ink-700 transition-colors">
+        <svg class="w-4 h-4 fill-current"><use href="{% static 'icons/sprite.svg' %}#icon-facebook"></use></svg>
+        <span>Facebook</span>
+      </a>
+    </div>
+  </div>
+
+  <!-- Related Posts -->
+  {% if related_posts %}
+    <div class="pt-10 border-t border-ink-800 space-y-6">
+      <h2 class="font-heading text-2xl font-bold text-white">Related Automotive Guides</h2>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {% for rp in related_posts %}
+          <a href="{{ rp.get_absolute_url }}" class="group block p-4 rounded-xl bg-ink-900 border border-ink-800 hover:border-brand-red-600/50 transition-colors">
+            {% if rp.cover_image %}
+              <div class="aspect-[16/9] rounded-lg overflow-hidden bg-ink-950 mb-3">
+                <img src="{{ rp.cover_image.url }}" alt="{{ rp.title }}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">
+              </div>
+            {% endif %}
+            <h3 class="text-sm font-bold text-white group-hover:text-brand-red-500 transition-colors line-clamp-2">
+              {{ rp.title }}
+            </h3>
+            <span class="text-xs text-silver-300 mt-2 block">{{ rp.reading_time_minutes }} min read</span>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

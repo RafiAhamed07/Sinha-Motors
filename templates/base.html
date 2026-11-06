@@ -13,6 +13,10 @@
   <!-- Compiled Styles -->
   <link rel="stylesheet" href="{% static 'css/dist/styles.css' %}">
 
+  <style>
+    [x-cloak] { display: none !important; }
+  </style>
+
   <!-- Favicon -->
   {% if site_settings and site_settings.favicon %}
     <link rel="icon" href="{{ site_settings.favicon.url }}">
@@ -98,6 +102,11 @@
 
   <!-- Floating WhatsApp CTA -->
   {% include "components/floating_whatsapp.html" %}
+
+  <!-- Vendor Scripts (Self-Hosted) -->
+  <script src="{% static 'vendor/htmx.min.js' %}"></script>
+  <script src="{% static 'vendor/embla-carousel.umd.js' %}"></script>
+  <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
 
   {% block extra_js %}{% endblock %}
 </body>

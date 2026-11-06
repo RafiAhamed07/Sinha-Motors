@@ -1,6 +1,7 @@
 from django.core.management.base import BaseCommand
 from django.utils.text import slugify
 
+from apps.blog.models import Category, Post
 from apps.cms.models import FAQ, HomeSection, Service, ValueProp
 from apps.core.models import Page, SiteSettings
 from apps.inventory.models import BodyType, Brand, Feature
@@ -353,6 +354,83 @@ class Command(BaseCommand):
             )
         self.stdout.write(
             self.style.SUCCESS(f"✓ {len(pages_data)} Legal Pages verified/seeded.")
+        )
+
+        # 10. Blog Categories & Posts
+        cat_guide, _ = Category.objects.get_or_create(
+            name="Buying Guides", defaults={"slug": "buying-guides"}
+        )
+        cat_market, _ = Category.objects.get_or_create(
+            name="Market Insights", defaults={"slug": "market-insights"}
+        )
+
+        blog_posts = [
+            (
+                "How to Read Japanese Auction Sheets: A Buyer's Guide in Bangladesh",
+                "how-to-read-japanese-auction-sheets",
+                "Learn how auction grades from 3 to 6 and exterior/interior marks (A, B, C) reflect the true condition of reconditioned cars.",
+                """Japanese auto auctions are regarded as the gold standard for transparency when buying reconditioned vehicles in Bangladesh. However, deciphering the auction sheet requires understanding the inspection symbols used by examiners at USS, TAA, and CAA.
+
+### 1. Overall Vehicle Grade
+The overall score is usually located in the top-right corner of the auction sheet:
+- **Grade 5 or 6:** Pristine condition, virtually showroom-new with negligible mileage.
+- **Grade 4.5:** Excellent condition with minor scratches or chips that are barely noticeable.
+- **Grade 4.0:** Clean condition with standard wear consistent with age. Very popular for private imports in Bangladesh.
+- **Grade 3.5:** Higher mileage or noticeable body touch-ups.
+- **Grade R / RA:** Repaired vehicle (minor to major accident history). Always exercise caution.
+
+### 2. Interior and Exterior Letter Grades
+Below the number grade, you will find letter ratings:
+- **A:** Near-flawless, original smell, clean upholstery.
+- **B:** Standard clean interior with light, normal use.
+- **C:** Noticeable stains, wear, or cigarette burns.
+
+### 3. Body Diagram Symbols
+The vehicle diagram shows specific defect codes:
+- **A1, A2, A3:** Scratch depth (from hairline to deep).
+- **U1, U2, U3:** Dent size.
+- **W1, W2, W3:** Wave or previous paint repair quality.
+- **XX:** Replaced panel.
+
+At Sinha Motors, we verify every auction sheet directly from Japanese inspection databases before any vehicle enters our showroom. Ask our team for the original auction sheet for any car in our inventory.""",
+                cat_guide,
+                True,
+            ),
+            (
+                "Hybrid vs Petrol in Dhaka Traffic: Which Car Saves More?",
+                "hybrid-vs-petrol-dhaka-traffic",
+                "Comparing fuel efficiency, regenerative braking in congestion, and battery maintenance in Bangladesh's climate.",
+                """With stop-and-go congestion in Dhaka and fluctuating octane prices, selecting between a conventional petrol engine and a self-charging hybrid (HEV) has become a primary decision for Bangladeshi car buyers.
+
+### City Mileage Realities
+In standard Dhaka commuting (averaging 15–20 km/h), conventional 1500cc petrol cars typically achieve 8 to 11 km/L.
+In contrast, vehicles equipped with Toyota's Hybrid Synergy Drive or Honda's e:HEV frequently yield 16 to 22 km/L in identical traffic conditions. The electric motor powers acceleration from dead stops, eliminating engine idling at traffic signals.
+
+### Braking and Maintenance
+Regenerative braking in hybrids captures kinetic energy during deceleration, significantly extending brake pad lifespan compared to conventional cars that experience rapid pad wear in urban traffic.
+
+### Heat and Battery Longevity
+Modern hybrid nickel-metal hydride and lithium-ion battery packs include dedicated cooling fans. Regular cleaning of the battery cooling duct guarantees trouble-free operation exceeding 8 to 10 years in Bangladesh's humid climate.
+
+Visit Sinha Motors to test-drive both hybrid and petrol models back-to-back and see the difference firsthand.""",
+                cat_market,
+                True,
+            ),
+        ]
+
+        for p_title, p_slug, p_excerpt, p_body, p_cat, p_pub in blog_posts:
+            Post.objects.get_or_create(
+                slug=p_slug,
+                defaults={
+                    "title": p_title,
+                    "excerpt": p_excerpt,
+                    "body": p_body,
+                    "category": p_cat,
+                    "is_published": p_pub,
+                },
+            )
+        self.stdout.write(
+            self.style.SUCCESS(f"✓ {len(blog_posts)} Blog Posts verified/seeded.")
         )
 
         self.stdout.write(

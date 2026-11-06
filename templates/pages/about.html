@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}About Us — Certified Automobile Dealership in Bangladesh | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+
+{% block content %}
+
+<!-- Header -->
+<div class="border-b border-ink-800 bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 py-12 lg:py-16">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl space-y-4">
+      <nav class="flex items-center gap-2 text-xs text-silver-300" aria-label="Breadcrumb">
+        <a href="{% url 'core:home' %}" class="hover:text-white transition-colors">Home</a>
+        <svg class="w-3 h-3 text-ink-500" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-chevron-right"></use></svg>
+        <span class="text-white font-medium">About Us</span>
+      </nav>
+
+      <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">Our Heritage & Mission</span>
+      <h1 class="font-heading text-3xl sm:text-5xl font-bold text-white tracking-tight leading-tight">
+        Hand-Picked Cars. <br class="hidden sm:inline">Honest Paperwork.
+      </h1>
+      <p class="text-sm sm:text-base text-silver-300 leading-relaxed max-w-2xl">
+        {{ site_settings.footer_about_text|default:"Sinha Motors is a trusted premium automobile dealership in Bangladesh, offering hand-picked reconditioned and pre-owned vehicles with transparent paperwork." }}
+      </p>
+    </div>
+  </div>
+</div>
+
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20 space-y-20">
+
+  <!-- Showroom Story & Core Philosophy -->
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
+    <div class="lg:col-span-6 space-y-5">
+      <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">How We Operate</span>
+      <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white leading-tight">
+        A New Standard for Car Dealerships in Dhaka
+      </h2>
+      <div class="space-y-4 text-sm sm:text-base text-silver-300 leading-relaxed font-light">
+        <p>
+          At Sinha Motors, we recognized that the automobile buying journey in Bangladesh is often hindered by odometer tampering, questionable auction sheets, and hidden paperwork complications.
+        </p>
+        <p>
+          We set out to do things differently. Every car in our showroom is personally selected, multi-point inspected, and backed by authentic Japanese auction verification and BRTA transfer support.
+        </p>
+        <p>
+          Whether you are looking for a reliable hybrid sedan for daily commutes or a luxury SUV for family travel, our advisors provide clear, pressure-free guidance.
+        </p>
+      </div>
+
+      <div class="pt-2">
+        <a href="{{ default_whatsapp_url }}" target="_blank" rel="noopener noreferrer" 
+           class="inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full bg-brand-green-whatsapp text-white font-semibold text-sm shadow-lg shadow-brand-green-whatsapp/20">
+          <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use></svg>
+          <span>Chat with Our Showroom Team</span>
+        </a>
+      </div>
+    </div>
+
+    <div class="lg:col-span-6">
+      <div class="aspect-[4/3] rounded-3xl bg-ink-900 border border-ink-800 p-8 flex flex-col justify-between relative overflow-hidden shadow-2xl">
+        <div class="w-14 h-14 rounded-2xl bg-ink-800 border border-ink-700 flex items-center justify-center text-brand-red-500">
+          <svg class="w-8 h-8" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-shield-check"></use></svg>
+        </div>
+        <div class="space-y-2">
+          <span class="text-xs font-semibold uppercase tracking-widest text-silver-300">Showroom Guarantee</span>
+          <h3 class="font-heading text-2xl font-bold text-white">Authentic Auction Sheets & Genuine Mileage</h3>
+          <p class="text-xs text-silver-300 leading-relaxed">
+            We supply verifiable chassis numbers and original Japanese auction documentation for every reconditioned unit on our floor.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Value Propositions / Pillars -->
+  {% if value_props %}
+    <div class="space-y-8">
+      <div class="text-center max-w-xl mx-auto">
+        <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">Core Commitments</span>
+        <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white mt-1">The Sinha Motors Promise</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        {% for vp in value_props %}
+          <div class="p-6 rounded-card bg-ink-900 border border-ink-800 space-y-3">
+            <div class="w-10 h-10 rounded-xl bg-brand-red-600/10 border border-brand-red-600/20 text-brand-red-500 flex items-center justify-center">
+              <svg class="w-5 h-5" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-{{ vp.icon|default:'shield-check' }}"></use></svg>
+            </div>
+            <h3 class="text-base font-bold text-white">{{ vp.title }}</h3>
+            <p class="text-sm text-silver-300 leading-relaxed">{{ vp.text }}</p>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Showroom Stats -->
+  {% if stats %}
+    <div class="p-8 sm:p-12 rounded-3xl bg-ink-900 border border-ink-800">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
+        {% for st in stats %}
+          <div class="space-y-1">
+            <div class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-brand-red-500">{{ st.value }}{{ st.suffix }}</div>
+            <div class="text-xs sm:text-sm font-semibold uppercase tracking-wider text-silver-300">{{ st.label }}</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Team Members -->
+  {% if team %}
+    <div class="space-y-8">
+      <div class="text-center max-w-xl mx-auto">
+        <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">Leadership & Advisors</span>
+        <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white mt-1">Meet Our Showroom Team</h2>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {% for m in team %}
+          <div class="p-5 rounded-card bg-ink-900 border border-ink-800 text-center space-y-3">
+            <div class="w-24 h-24 rounded-full bg-ink-800 border border-ink-700 mx-auto overflow-hidden">
+              {% if m.photo %}
+                <img src="{{ m.photo.url }}" alt="{{ m.name }}" class="w-full h-full object-cover">
+              {% else %}
+                <div class="w-full h-full flex items-center justify-center text-silver-300 font-bold text-xl">{{ m.name|slice:":1" }}</div>
+              {% endif %}
+            </div>
+            <div>
+              <h3 class="text-base font-bold text-white">{{ m.name }}</h3>
+              <p class="text-xs text-silver-300 mt-0.5">{{ m.role }}</p>
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- General FAQs -->
+  {% if faqs %}
+    <div class="max-w-3xl mx-auto space-y-6 pt-6">
+      <div class="text-center">
+        <span class="text-xs font-semibold uppercase tracking-widest text-brand-red-500">Got Questions?</span>
+        <h2 class="font-heading text-2xl sm:text-3xl font-bold text-white mt-1">Frequently Asked Questions</h2>
+      </div>
+
+      <div class="space-y-3">
+        {% for f in faqs %}
+          <details class="group p-5 rounded-xl bg-ink-900 border border-ink-800 [&_summary::-webkit-details-marker]:hidden">
+            <summary class="flex items-center justify-between cursor-pointer font-semibold text-sm text-white group-hover:text-brand-red-500 transition-colors">
+              <span>{{ f.question }}</span>
+              <svg class="w-4 h-4 text-silver-300 group-open:rotate-180 transition-transform shrink-0 ml-4" aria-hidden="true">
+                <use href="{% static 'icons/sprite.svg' %}#icon-chevron-down"></use>
+              </svg>
+            </summary>
+            <p class="text-xs sm:text-sm text-silver-300 leading-relaxed mt-3 pt-3 border-t border-ink-800">
+              {{ f.answer }}
+            </p>
+          </details>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+</div>
+
+{% endblock %}

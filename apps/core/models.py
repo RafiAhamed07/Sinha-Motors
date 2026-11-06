@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from django.utils.text import slugify
 from solo.models import SingletonModel
 
@@ -248,3 +249,8 @@ class Page(TimeStampedModel, SEOMixin):
         if not self.slug:
             self.slug = slugify(self.title)
         super().save(*args, **kwargs)
+
+    def get_absolute_url(self) -> str:
+        if self.slug in ["privacy", "terms"]:
+            return f"/{self.slug}/"
+        return reverse("core:page_detail", kwargs={"slug": self.slug})
