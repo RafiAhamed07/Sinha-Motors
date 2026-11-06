@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{{ site_settings.site_name|default:"Sinha Motors" }} — Hand-Picked Cars in Bangladesh{% endblock %}
+
+{% block content %}
+<section class="relative min-h-[85vh] flex items-center justify-center bg-gradient-to-b from-ink-950 via-ink-900 to-ink-950 py-20 px-4 sm:px-6 lg:px-8 border-b border-ink-800/60 overflow-hidden">
+  
+  <!-- Subtle background glow -->
+  <div class="absolute inset-0 pointer-events-none flex items-center justify-center">
+    <div class="w-[600px] h-[600px] bg-brand-red-600/5 rounded-full blur-3xl"></div>
+  </div>
+
+  <div class="relative max-w-4xl mx-auto text-center space-y-8">
+    
+    <!-- Eyebrow Badge -->
+    <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-ink-800 border border-ink-700 text-xs font-semibold uppercase tracking-widest text-brand-red-500">
+      <span>{{ site_settings.tagline|default:"Drive Your Next Chapter" }}</span>
+    </div>
+
+    <!-- Main H1 Headline -->
+    <h1 class="font-heading text-4xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-tight">
+      Hand-Picked Cars. <br class="hidden sm:inline">
+      <span class="text-transparent bg-clip-text bg-gradient-to-r from-white via-silver-100 to-silver-300">
+        Honest Paperwork.
+      </span>
+    </h1>
+
+    <!-- Subtitle -->
+    <p class="max-w-2xl mx-auto text-base sm:text-lg text-silver-300 leading-relaxed">
+      {{ site_settings.footer_about_text|default:"Sinha Motors is a trusted premium automobile dealership in Bangladesh, offering hand-picked reconditioned and pre-owned vehicles with transparent paperwork." }}
+    </p>
+
+    <!-- CTAs -->
+    <div class="flex flex-col sm:flex-row items-center justify-center gap-4 pt-4">
+      <a href="{{ default_whatsapp_url }}" 
+         target="_blank" 
+         rel="noopener noreferrer" 
+         class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-brand-green-whatsapp hover:brightness-110 text-white font-semibold text-base transition-all duration-200 shadow-xl shadow-brand-green-whatsapp/25">
+        <svg class="w-5 h-5" aria-hidden="true">
+          <use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use>
+        </svg>
+        <span>Chat on WhatsApp</span>
+      </a>
+
+      <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" 
+         class="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full bg-ink-800 hover:bg-ink-700 text-white font-semibold text-base border border-ink-700 transition-all duration-200">
+        <svg class="w-5 h-5 text-brand-red-500" aria-hidden="true">
+          <use href="{% static 'icons/sprite.svg' %}#icon-phone"></use>
+        </svg>
+        <span>{{ site_settings.phone_display|default:"+880 1711-104469" }}</span>
+      </a>
+    </div>
+
+    <!-- Value Prop Pillars -->
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6 pt-12 text-left">
+      <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 flex items-start gap-3.5">
+        <svg class="w-6 h-6 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
+          <use href="{% static 'icons/sprite.svg' %}#icon-shield-check"></use>
+        </svg>
+        <div>
+          <h2 class="text-sm font-semibold text-white">Verified Documents</h2>
+          <p class="text-xs text-silver-300 mt-1">100% authentic BRTA registration and duty paperwork.</p>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 flex items-start gap-3.5">
+        <svg class="w-6 h-6 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
+          <use href="{% static 'icons/sprite.svg' %}#icon-car"></use>
+        </svg>
+        <div>
+          <h2 class="text-sm font-semibold text-white">Inspected Vehicles</h2>
+          <p class="text-xs text-silver-300 mt-1">Multi-point checked condition and verified auction grade.</p>
+        </div>
+      </div>
+
+      <div class="p-5 rounded-card bg-ink-900/60 border border-ink-800 flex items-start gap-3.5">
+        <svg class="w-6 h-6 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
+          <use href="{% static 'icons/sprite.svg' %}#icon-pin"></use>
+        </svg>
+        <div>
+          <h2 class="text-sm font-semibold text-white">Dhaka Showroom</h2>
+          <p class="text-xs text-silver-300 mt-1">Visit us in person or get high-res video walkarounds.</p>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+{% endblock %}

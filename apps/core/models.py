@@ -1,0 +1,225 @@
+from django.db import models
+from solo.models import SingletonModel
+
+
+class TimeStampedModel(models.Model):
+    """Abstract model providing self-updating created_at and updated_at fields."""
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        abstract = True
+
+
+class SEOMixin(models.Model):
+    """Abstract mixin adding standard SEO fields to models."""
+
+    meta_title = models.CharField(
+        max_length=70,
+        blank=True,
+        help_text="Custom meta title (up to ~60-70 chars). Defaults to model title if empty.",
+    )
+    meta_description = models.CharField(
+        max_length=160,
+        blank=True,
+        help_text="Custom meta description (up to 160 chars). Auto-generated if empty.",
+    )
+    og_image = models.ImageField(
+        upload_to="seo/",
+        blank=True,
+        null=True,
+        help_text="Custom Open Graph image (1200x630 recommended).",
+    )
+    canonical_override = models.URLField(
+        blank=True,
+        help_text="Explicit canonical URL override. Leave empty for auto-generated canonical.",
+    )
+    noindex = models.BooleanField(
+        default=False,
+        help_text="Instruct search engines not to index this page (robots noindex).",
+    )
+
+    class Meta:
+        abstract = True
+
+
+class SiteSettings(SingletonModel):
+    """Singleton site-wide configuration editable by staff in admin."""
+
+    # Brand
+    site_name = models.CharField(max_length=100, default="Sinha Motors")
+    tagline = models.CharField(
+        max_length=200, default="Drive Your Next Chapter", blank=True
+    )
+    logo = models.ImageField(
+        upload_to="branding/",
+        blank=True,
+        null=True,
+        help_text="White logo on transparent background (used on dark headers/footers).",
+    )
+    logo_dark = models.ImageField(
+        upload_to="branding/",
+        blank=True,
+        null=True,
+        help_text="Dark logo (used on light surfaces/invoices).",
+    )
+    favicon = models.ImageField(
+        upload_to="branding/",
+        blank=True,
+        null=True,
+        help_text="Square icon for browser tabs.",
+    )
+    og_default_image = models.ImageField(
+        upload_to="branding/",
+        blank=True,
+        null=True,
+        help_text="Default 1200x630 social share preview image.",
+    )
+
+    # Contact
+    whatsapp_number = models.CharField(
+        max_length=20,
+        default="8801711104469",
+        help_text="Digits only with country code, no + or spaces (e.g. 8801711104469).",
+    )
+    phone_display = models.CharField(
+        max_length=50,
+        default="+880 1711-104469",
+        help_text="Human-readable phone format displayed on site.",
+    )
+    email = models.EmailField(
+        blank=True,
+        default="",
+        help_text="Showroom contact email address.",
+    )
+    address = models.TextField(
+        blank=True,
+        default="Dhaka, Bangladesh",
+        help_text="Showroom physical address.",
+    )
+    google_map_embed_url = models.URLField(
+        blank=True,
+        default="",
+        max_length=500,
+        help_text="Google Maps iframe embed source URL.",
+    )
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        help_text="Showroom latitude for structured data.",
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        help_text="Showroom longitude for structured data.",
+    )
+    opening_hours = models.CharField(
+        max_length=255,
+        blank=True,
+        default="Sat - Thu: 10:00 AM - 8:00 PM | Friday: Closed",
+    )
+
+    # Social Profiles
+    facebook_url = models.URLField(
+        blank=True,
+        default="https://www.facebook.com/sinhamotors2019",
+    )
+    instagram_url = models.URLField(
+        blank=True,
+        default="https://www.instagram.com/SinhaMotorsBD",
+    )
+    youtube_url = models.URLField(
+        blank=True,
+        default="https://www.youtube.com/@SinhaMotorsBD",
+    )
+    linkedin_url = models.URLField(
+        blank=True,
+        default="https://www.linkedin.com/in/sinhamotorsbd/",
+    )
+    tiktok_url = models.URLField(
+        blank=True,
+        default="https://www.tiktok.com/@SinhaMotorsBD",
+    )
+
+    # WhatsApp Templates
+    whatsapp_default_message = models.CharField(
+        max_length=255,
+        default="Hello Sinha Motors, I'd like to know more about your cars.",
+    )
+    whatsapp_car_message_template = models.CharField(
+        max_length=255,
+        default="Hello Sinha Motors, I'm interested in the {year} {brand} {model} ({price}). {url}",
+    )
+
+    # Commerce & Finance
+    currency_symbol = models.CharField(max_length=10, default="৳")
+    emi_default_rate = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=9.50,
+        help_text="Annual percentage interest rate for car loans.",
+    )
+    emi_max_years = models.PositiveSmallIntegerField(
+        default=5,
+        help_text="Maximum loan tenure in years.",
+    )
+    emi_disclaimer = models.TextField(
+        blank=True,
+        default="Estimated EMI calculations are indicative and subject to bank approval and prevailing loan terms.",
+    )
+
+    # SEO Defaults
+    default_meta_title_suffix = models.CharField(
+        max_length=60,
+        default=" | Sinha Motors",
+    )
+    default_meta_description = models.CharField(
+        max_length=160,
+        default="Hand-picked cars and honest paperwork. Browse premium reconditioned and used cars in Dhaka, Bangladesh at Sinha Motors.",
+    )
+    google_site_verification = models.CharField(max_length=120, blank=True)
+    bing_verification = models.CharField(max_length=120, blank=True)
+
+    # Analytics
+    ga4_id = models.CharField(max_length=50, blank=True, help_text="e.g. G-XXXXXXXXXX")
+    gtm_id = models.CharField(max_length=50, blank=True, help_text="e.g. GTM-XXXXXXX")
+    meta_pixel_id = models.CharField(
+        max_length=50, blank=True, help_text="e.g. 1234567890"
+    )
+    enable_analytics = models.BooleanField(
+        default=False,
+        help_text="Toggle third-party tracking scripts on or off.",
+    )
+
+    # Notifications
+    lead_notification_email = models.EmailField(
+        blank=True,
+        help_text="Showroom mailbox to receive instant lead form alerts.",
+    )
+
+    # Footer
+    footer_about_text = models.TextField(
+        default="Sinha Motors is a trusted premium automobile dealership in Bangladesh, offering hand-picked reconditioned and pre-owned vehicles with transparent paperwork."
+    )
+    copyright_text = models.CharField(
+        max_length=255,
+        default="© 2026 Sinha Motors. All rights reserved.",
+    )
+
+    # Flags
+    maintenance_mode = models.BooleanField(
+        default=False,
+        help_text="When active, visitors see a corporate maintenance message.",
+    )
+
+    class Meta:
+        verbose_name = "Site Settings"
+        verbose_name_plural = "Site Settings"
+
+    def __str__(self) -> str:
+        return f"{self.site_name} Settings"

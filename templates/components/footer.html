@@ -1,0 +1,137 @@
+{% load static %}
+<footer class="bg-ink-950 text-silver-300 border-t border-ink-800" aria-labelledby="footer-heading">
+  <h2 id="footer-heading" class="sr-only">Footer</h2>
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 lg:py-20">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-12 lg:gap-8">
+      
+      <!-- Showroom Bio -->
+      <div class="space-y-5">
+        <a href="{% url 'core:home' %}" class="inline-block" aria-label="{{ site_settings.site_name|default:'Sinha Motors' }} Home">
+          {% if site_settings and site_settings.logo %}
+            <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="h-10 w-auto object-contain">
+          {% else %}
+            <img src="{% static 'img/logo.png' %}" alt="{{ site_settings.site_name|default:'Sinha Motors' }}" class="h-10 w-auto object-contain">
+          {% endif %}
+        </a>
+        <p class="text-sm leading-relaxed text-silver-300">
+          {{ site_settings.footer_about_text|default:"Sinha Motors is a premier automobile showroom in Bangladesh, providing certified reconditioned and luxury vehicles with authentic paperwork." }}
+        </p>
+        
+        <!-- Social Profiles -->
+        <div class="flex items-center gap-3 pt-2">
+          {% if site_settings.facebook_url %}
+            <a href="{{ site_settings.facebook_url }}" target="_blank" rel="noopener noreferrer" 
+               class="w-10 h-10 rounded-full bg-ink-900 border border-ink-800 flex items-center justify-center text-silver-300 hover:text-white hover:border-brand-red-600 transition-colors" 
+               aria-label="Facebook">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-facebook"></use></svg>
+            </a>
+          {% endif %}
+          {% if site_settings.instagram_url %}
+            <a href="{{ site_settings.instagram_url }}" target="_blank" rel="noopener noreferrer" 
+               class="w-10 h-10 rounded-full bg-ink-900 border border-ink-800 flex items-center justify-center text-silver-300 hover:text-white hover:border-brand-red-600 transition-colors" 
+               aria-label="Instagram">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-instagram"></use></svg>
+            </a>
+          {% endif %}
+          {% if site_settings.youtube_url %}
+            <a href="{{ site_settings.youtube_url }}" target="_blank" rel="noopener noreferrer" 
+               class="w-10 h-10 rounded-full bg-ink-900 border border-ink-800 flex items-center justify-center text-silver-300 hover:text-white hover:border-brand-red-600 transition-colors" 
+               aria-label="YouTube">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-youtube"></use></svg>
+            </a>
+          {% endif %}
+          {% if site_settings.linkedin_url %}
+            <a href="{{ site_settings.linkedin_url }}" target="_blank" rel="noopener noreferrer" 
+               class="w-10 h-10 rounded-full bg-ink-900 border border-ink-800 flex items-center justify-center text-silver-300 hover:text-white hover:border-brand-red-600 transition-colors" 
+               aria-label="LinkedIn">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-linkedin"></use></svg>
+            </a>
+          {% endif %}
+          {% if site_settings.tiktok_url %}
+            <a href="{{ site_settings.tiktok_url }}" target="_blank" rel="noopener noreferrer" 
+               class="w-10 h-10 rounded-full bg-ink-900 border border-ink-800 flex items-center justify-center text-silver-300 hover:text-white hover:border-brand-red-600 transition-colors" 
+               aria-label="TikTok">
+              <svg class="w-4 h-4" aria-hidden="true"><use href="{% static 'icons/sprite.svg' %}#icon-tiktok"></use></svg>
+            </a>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Quick Links -->
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-4">Quick Navigation</h3>
+        <ul class="space-y-3 text-sm">
+          {% for link in nav_links %}
+            <li>
+              <a href="{{ link.url }}" class="hover:text-white transition-colors">
+                {{ link.name }}
+              </a>
+            </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <!-- Inventory Links -->
+      <div>
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-4">Showroom Inventory</h3>
+        <ul class="space-y-3 text-sm">
+          <li><a href="/cars/?body=sedan" class="hover:text-white transition-colors">Sedans</a></li>
+          <li><a href="/cars/?body=suv" class="hover:text-white transition-colors">SUVs & Crossovers</a></li>
+          <li><a href="/cars/?condition=reconditioned" class="hover:text-white transition-colors">Reconditioned Cars</a></li>
+          <li><a href="/cars/?condition=used" class="hover:text-white transition-colors">Pre-Owned Vehicles</a></li>
+          <li><a href="/sell/" class="hover:text-white transition-colors">Sell Your Car</a></li>
+        </ul>
+      </div>
+
+      <!-- Contact Info -->
+      <div class="space-y-4">
+        <h3 class="text-sm font-semibold uppercase tracking-wider text-white mb-4">Showroom Contact</h3>
+        <div class="space-y-3 text-sm">
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
+              <use href="{% static 'icons/sprite.svg' %}#icon-pin"></use>
+            </svg>
+            <span>{{ site_settings.address|default:"Dhaka, Bangladesh" }}</span>
+          </div>
+
+          <div class="flex items-center gap-3">
+            <svg class="w-5 h-5 text-brand-green-whatsapp shrink-0" aria-hidden="true">
+              <use href="{% static 'icons/sprite.svg' %}#icon-whatsapp"></use>
+            </svg>
+            <a href="{{ default_whatsapp_url }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+              {{ site_settings.phone_display|default:"+880 1711-104469" }}
+            </a>
+          </div>
+
+          {% if site_settings.email %}
+            <div class="flex items-center gap-3">
+              <svg class="w-5 h-5 text-silver-300 shrink-0" aria-hidden="true">
+                <use href="{% static 'icons/sprite.svg' %}#icon-mail"></use>
+              </svg>
+              <a href="mailto:{{ site_settings.email }}" class="hover:text-white transition-colors">
+                {{ site_settings.email }}
+              </a>
+            </div>
+          {% endif %}
+
+          <div class="flex items-start gap-3">
+            <svg class="w-5 h-5 text-silver-300 shrink-0 mt-0.5" aria-hidden="true">
+              <use href="{% static 'icons/sprite.svg' %}#icon-clock"></use>
+            </svg>
+            <span>{{ site_settings.opening_hours|default:"Sat - Thu: 10:00 AM - 8:00 PM" }}</span>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Bottom Bar -->
+    <div class="mt-12 pt-8 border-t border-ink-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-silver-300">
+      <p>{{ site_settings.copyright_text|default:"© 2026 Sinha Motors. All rights reserved." }}</p>
+      <div class="flex items-center gap-6">
+        <a href="/privacy/" class="hover:text-white transition-colors">Privacy Policy</a>
+        <a href="/terms/" class="hover:text-white transition-colors">Terms of Service</a>
+      </div>
+    </div>
+  </div>
+</footer>

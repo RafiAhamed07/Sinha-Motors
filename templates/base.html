@@ -1,0 +1,104 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+
+  <!-- Preload Critical Self-Hosted Fonts -->
+  <link rel="preload" href="{% static 'fonts/manrope-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="{% static 'fonts/playfair-display-latin.woff2' %}" as="font" type="font/woff2" crossorigin>
+
+  <!-- Compiled Styles -->
+  <link rel="stylesheet" href="{% static 'css/dist/styles.css' %}">
+
+  <!-- Favicon -->
+  {% if site_settings and site_settings.favicon %}
+    <link rel="icon" href="{{ site_settings.favicon.url }}">
+  {% else %}
+    <link rel="icon" type="image/png" href="{% static 'img/logo.png' %}">
+  {% endif %}
+
+  <!-- SEO & Social Meta Block -->
+  {% block head_seo %}
+    <title>{% block title %}{{ site_settings.site_name|default:"Sinha Motors" }} — Hand-Picked Cars in Bangladesh{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}{{ site_settings.default_meta_description|default:'Browse premium and reconditioned cars at Sinha Motors in Bangladesh. Quality vehicles, verified paperwork, and transparent pricing.' }}{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
+    
+    <!-- Open Graph / Facebook -->
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:site_name" content="{{ site_settings.site_name|default:'Sinha Motors' }}">
+    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name|default:'Sinha Motors' }} — Premium Cars in Bangladesh{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}{{ site_settings.default_meta_description|default:'Hand-picked cars and honest paperwork. Browse premium reconditioned and used cars in Dhaka, Bangladesh at Sinha Motors.' }}{% endblock %}">
+    <meta property="og:url" content="{{ request.build_absolute_uri }}">
+    {% if site_settings and site_settings.og_default_image %}
+      <meta property="og:image" content="{{ site_settings.og_default_image.url }}">
+    {% else %}
+      <meta property="og:image" content="{% static 'img/logo.png' %}">
+    {% endif %}
+    <meta property="og:locale" content="en_BD">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}{{ site_settings.site_name|default:'Sinha Motors' }}{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.default_meta_description }}{% endblock %}">
+
+    <!-- Search Console Verification -->
+    {% if site_settings and site_settings.google_site_verification %}
+      <meta name="google-site-verification" content="{{ site_settings.google_site_verification }}">
+    {% endif %}
+    {% if site_settings and site_settings.bing_verification %}
+      <meta name="msvalidate.01" content="{{ site_settings.bing_verification }}">
+    {% endif %}
+
+    <!-- AutoDealer Structured Data (JSON-LD) -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "AutoDealer",
+      "name": "{{ site_settings.site_name|default:'Sinha Motors' }}",
+      "url": "{{ request.scheme }}://{{ request.get_host }}",
+      "telephone": "{{ site_settings.whatsapp_number|default:'+8801711104469' }}",
+      "address": {
+        "@type": "PostalAddress",
+        "addressLocality": "Dhaka",
+        "addressCountry": "BD",
+        "streetAddress": "{{ site_settings.address|default:'Dhaka, Bangladesh' }}"
+      },
+      "priceRange": "৳৳৳",
+      "sameAs": [
+        {% if site_settings.facebook_url %}"{{ site_settings.facebook_url }}",{% endif %}
+        {% if site_settings.instagram_url %}"{{ site_settings.instagram_url }}",{% endif %}
+        {% if site_settings.youtube_url %}"{{ site_settings.youtube_url }}",{% endif %}
+        {% if site_settings.linkedin_url %}"{{ site_settings.linkedin_url }}",{% endif %}
+        {% if site_settings.tiktok_url %}"{{ site_settings.tiktok_url }}"{% endif %}
+      ]
+    }
+    </script>
+  {% endblock head_seo %}
+
+  {% block extra_head %}{% endblock %}
+</head>
+<body class="bg-ink-950 text-silver-300 font-sans antialiased min-h-screen flex flex-col selection:bg-brand-red-600 selection:text-white">
+
+  <!-- A11y Skip Link -->
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <!-- Header -->
+  {% include "components/header.html" %}
+
+  <!-- Main Content Slot -->
+  <main id="main-content" class="flex-grow">
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- Footer -->
+  {% include "components/footer.html" %}
+
+  <!-- Floating WhatsApp CTA -->
+  {% include "components/floating_whatsapp.html" %}
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>
