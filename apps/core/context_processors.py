@@ -24,8 +24,9 @@ def site_context(request: HttpRequest) -> dict:
     nav_links = [
         {"name": "Home", "url": "/"},
         {"name": "Inventory", "url": "/cars/"},
-        {"name": "Sell Your Car", "url": "/sell/"},
+        {"name": "Sell Your Car", "url": "/sell-your-car/"},
         {"name": "Services", "url": "/services/"},
+        {"name": "Blog", "url": "/blog/"},
         {"name": "About", "url": "/about/"},
         {"name": "Contact", "url": "/contact/"},
     ]
