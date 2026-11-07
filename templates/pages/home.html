@@ -211,7 +211,7 @@
   {% if section.key == "quick_search" %}
     <div class="relative z-30 max-w-6xl mx-auto px-4 sm:px-6 -mt-10 sm:-mt-14 mb-16">
       <div class="rounded-2xl bg-ink-900 border border-ink-700 p-4 sm:p-6 shadow-2xl shadow-black/80 backdrop-blur-xl">
-        <form method="GET" action="{% url 'inventory:inventory' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 items-end">
+        <form method="get" action="{% url 'inventory:inventory' %}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4 items-end">
           
           <!-- Brand -->
           <div>

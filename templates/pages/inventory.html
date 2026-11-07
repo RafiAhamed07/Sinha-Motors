@@ -64,7 +64,7 @@
       </div>
 
       <form id="inventory-filter-form"
-            method="GET"
+            method="get"
             action="{% url 'inventory:inventory' %}"
             hx-get="{% url 'inventory:inventory' %}"
             hx-trigger="change, keyup delay:350ms from:#filter-search-input"
@@ -192,7 +192,7 @@
           </button>
         </div>
 
-        <form method="GET" action="{% url 'inventory:inventory' %}" class="space-y-4">
+        <form method="get" action="{% url 'inventory:inventory' %}" class="space-y-4">
           <div>
             <label class="block text-xs font-semibold uppercase text-silver-300 mb-1">Keyword</label>
             <input type="text" name="q" value="{{ filters.q }}" placeholder="Search cars..." class="w-full bg-ink-950 border border-ink-700 rounded-xl px-3 py-2 text-xs text-white">

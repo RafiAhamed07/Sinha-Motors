@@ -49,3 +49,6 @@ jobs:
           SECRET_KEY: "ci-dummy-production-secret-key-for-django-check-only"
           ALLOWED_HOSTS: "sinhamotors.com,www.sinhamotors.com"
           DATABASE_URL: "sqlite:///db.sqlite3"
+          SECURE_SSL_REDIRECT: "True"
+          SESSION_COOKIE_SECURE: "True"
+          CSRF_COOKIE_SECURE: "True"
