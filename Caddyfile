@@ -1,0 +1,29 @@
+{
+    email {$ACME_EMAIL:admin@sinhamotors.com}
+}
+
+{$SITE_DOMAIN:localhost} {
+    encode gzip zstd
+
+    # Serve static assets directly
+    handle /static/* {
+        root * /var/www
+        file_server
+    }
+
+    # Serve uploaded media directly
+    handle /media/* {
+        root * /var/www
+        file_server
+    }
+
+    # Proxy all dynamic requests to Django Gunicorn
+    handle {
+        reverse_proxy web:8000 {
+            header_up Host {host}
+            header_up X-Real-IP {remote_host}
+            header_up X-Forwarded-For {remote_host}
+            header_up X-Forwarded-Proto {scheme}
+        }
+    }
+}

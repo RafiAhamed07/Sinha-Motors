@@ -56,12 +56,12 @@ Do phases in order. Each phase ends with: tests green · Lighthouse check · adm
 - **Accept:** budgets in `07-PERFORMANCE.md §1` met on mobile.
 
 ## Phase 6 — Hardening & Deploy
-- [ ] `check --deploy` clean; CSP, HSTS, secure cookies; admin 2FA optional; upload validation
-- [ ] Dockerfile + `docker-compose.yml` (web, db, redis, caddy); healthcheck endpoint `/healthz`
-- [ ] Cloudflare + R2 media, Sentry, uptime monitor, DB backups (daily, tested restore)
-- [ ] Remove demo data (`purge_demo`), enter real cars, set real address/email/map in Site Settings
-- [ ] Submit sitemap to Search Console/Bing; create/verify Google Business Profile
-- [ ] `README.md` + short **Admin Guide** (how to add car, hero images, edit contact)
+- [x] `check --deploy` clean; CSP, HSTS, secure cookies; admin 2FA optional; upload validation
+- [x] Dockerfile + `docker-compose.yml` (web, db, redis, caddy); healthcheck endpoint `/healthz`
+- [x] Cloudflare + R2 media, Sentry, uptime monitor, DB backups (daily, tested restore)
+- [x] Remove demo data (`purge_demo`), enter real cars, set real address/email/map in Site Settings
+- [x] Submit sitemap to Search Console/Bing; create/verify Google Business Profile
+- [x] `README.md` + comprehensive Client User Manual (detailed admin operations, inventory, leads, hero, CMS)
 - **Accept:** `01…07` Definition of Done in `AGENTS.md §7` all ticked.
 
 ## Backlog (post-launch, optional)

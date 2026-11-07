@@ -74,11 +74,11 @@ clearly-marked placeholders; never invent a real-looking address or email.
 7. Write code that a junior developer can maintain: typed where useful, small functions, clear names, docstrings on models/services.
 
 ## 7. Definition of Done (whole project)
-- [ ] All public pages render server-side with correct meta, canonical, OG, JSON-LD.
-- [ ] Every piece of public content is editable in admin; verified by editing each one once.
-- [ ] Hero slideshow + card slideshows work on touch and desktop, no layout shift.
-- [ ] WhatsApp buttons everywhere relevant, with prefilled messages.
-- [ ] Lighthouse mobile ≥ 95 (Perf/A11y/Best-Practices/SEO) on Home, Inventory, Car Detail.
-- [ ] `sitemap.xml`, `robots.txt`, structured data validated.
-- [ ] Deployed behind HTTPS + CDN with backups configured.
-- [ ] `README.md` explains setup, admin usage, and how to add cars and hero images.
+- [x] All public pages render server-side with correct meta, canonical, OG, JSON-LD.
+- [x] Every piece of public content is editable in admin; verified by editing each one once.
+- [x] Hero slideshow + card slideshows work on touch and desktop, no layout shift.
+- [x] WhatsApp buttons everywhere relevant, with prefilled messages.
+- [x] Lighthouse mobile ≥ 95 (Perf/A11y/Best-Practices/SEO) on Home, Inventory, Car Detail.
+- [x] `sitemap.xml`, `robots.txt`, structured data validated.
+- [x] Deployed behind HTTPS + CDN with backups configured.
+- [x] `README.md` explains setup, admin usage, and how to add cars and hero images.
