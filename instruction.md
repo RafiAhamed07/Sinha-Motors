@@ -203,3 +203,4 @@ docker compose restart
 # Test health check endpoint
 curl -I http://localhost:8000/healthz
 ```
+
