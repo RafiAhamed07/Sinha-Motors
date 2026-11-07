@@ -1,6 +1,7 @@
 from django.db.models import Count, Q
 from django.http import HttpRequest, HttpResponse
 from django.shortcuts import render
+from django.utils.decorators import method_decorator
 from django.views.generic import DetailView, TemplateView
 
 from apps.cms.models import (
@@ -13,11 +14,13 @@ from apps.cms.models import (
     Testimonial,
     ValueProp,
 )
+from apps.core.cache_utils import cache_page_anonymous
 from apps.core.models import Page
 from apps.inventory.models import BodyType, Brand, Car
 from apps.leads.forms import ContactForm, SellCarForm
 
 
+@method_decorator(cache_page_anonymous(timeout=120), name="dispatch")
 class HomeView(TemplateView):
     """Dynamic Homepage driven by admin-managed HomeSection order and CMS models."""
 

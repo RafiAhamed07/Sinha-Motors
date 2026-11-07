@@ -443,6 +443,16 @@ class Car(TimeStampedModel, SEOMixin):
             parts.append(self.trim)
         return " ".join(parts)
 
+    @property
+    def image_count(self) -> int:
+        """Return number of images using prefetched cache if present to prevent N+1 queries."""
+        if (
+            hasattr(self, "_prefetched_objects_cache")
+            and "images" in self._prefetched_objects_cache
+        ):
+            return len(self._prefetched_objects_cache["images"])
+        return self.images.count()
+
     def clean(self):
         super().clean()
         if not self.title:
@@ -513,7 +523,17 @@ class Car(TimeStampedModel, SEOMixin):
 
     @property
     def cover_image(self) -> Optional["CarImage"]:
-        """Return designated cover image, or the first image by sort_order."""
+        """Return designated cover image, or the first image by sort_order without extra DB query."""
+        if (
+            hasattr(self, "_prefetched_objects_cache")
+            and "images" in self._prefetched_objects_cache
+        ):
+            imgs = self._prefetched_objects_cache["images"]
+            for img in imgs:
+                if img.is_cover:
+                    return img
+            return imgs[0] if imgs else None
+
         cover = self.images.filter(is_cover=True).first()
         if not cover:
             cover = self.images.order_by("sort_order", "id").first()

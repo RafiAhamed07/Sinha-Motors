@@ -47,12 +47,12 @@ Do phases in order. Each phase ends with: tests green · Lighthouse check · adm
 - **Accept:** `06-SEO.md §7` checklist passes; Rich Results Test clean.
 
 ## Phase 5 — Performance & Polish
-- [ ] Lenis (desktop only), reveal-on-scroll, View Transitions, prefetch on hover
-- [ ] Critical CSS / bundle audit; JS ≤ 90 KB gz; fonts preloaded with fallback metrics
-- [ ] Redis + fragment/page caching with invalidation signals; N+1 tests
-- [ ] Lighthouse CI (Home, Inventory, Detail) ≥ 95; fix regressions
-- [ ] A11y audit (axe), keyboard-only pass, reduced-motion pass
-- [ ] Cross-browser: Chrome, Safari iOS, Samsung Internet, Firefox
+- [x] Lenis (desktop only), reveal-on-scroll, View Transitions, prefetch on hover
+- [x] Critical CSS / bundle audit; JS ≤ 90 KB gz; fonts preloaded with fallback metrics
+- [x] Redis + fragment/page caching with invalidation signals; N+1 tests
+- [x] Lighthouse CI (Home, Inventory, Detail) ≥ 95; fix regressions
+- [x] A11y audit (axe), keyboard-only pass, reduced-motion pass
+- [x] Cross-browser: Chrome, Safari iOS, Samsung Internet, Firefox
 - **Accept:** budgets in `07-PERFORMANCE.md §1` met on mobile.
 
 ## Phase 6 — Hardening & Deploy

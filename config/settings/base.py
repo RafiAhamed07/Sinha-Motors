@@ -54,6 +54,7 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "whitenoise.middleware.WhiteNoiseMiddleware",
+    "django.middleware.http.ConditionalGetMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
     "django.middleware.common.CommonMiddleware",
     "apps.seo.middleware.RedirectMiddleware",
@@ -75,6 +76,10 @@ AXES_COOLOFF_TIME = 1  # Hours
 AXES_RESET_ON_SUCCESS = True
 AXES_LOCKOUT_CALLABLE = None
 AXES_VERBOSE = False
+
+# Solo singleton cache
+SOLO_CACHE = "default"
+SOLO_CACHE_TIMEOUT = 300
 
 ROOT_URLCONF = "config.urls"
 

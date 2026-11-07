@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load static currency_tags image_tags %}
+{% load static currency_tags image_tags cache %}
 
 {% block title %}{{ site_settings.site_name|default:"Sinha Motors" }} | Premium Cars in Bangladesh{% endblock %}
 
@@ -313,6 +313,7 @@
   {# 4. BROWSE BY BRAND #}
   {# ========================================================================= #}
   {% if section.key == "brands" and featured_brands %}
+    {% cache 300 "brands_strip" cache_version %}
     <section class="border-y border-ink-800 bg-ink-900/40 py-12 lg:py-16">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center max-w-xl mx-auto mb-8">
@@ -349,6 +350,7 @@
         </div>
       </div>
     </section>
+    {% endcache %}
   {% endif %}
 
   {# ========================================================================= #}

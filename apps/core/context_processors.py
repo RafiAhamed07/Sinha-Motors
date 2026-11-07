@@ -1,6 +1,7 @@
 from django.http import HttpRequest
 from django.utils import timezone
 
+from apps.core.cache_utils import get_cache_version
 from apps.core.models import SiteSettings
 from apps.core.utils import whatsapp_link
 
@@ -36,4 +37,5 @@ def site_context(request: HttpRequest) -> dict:
         "default_whatsapp_url": wa_url,
         "nav_links": nav_links,
         "current_year": timezone.now().year,
+        "cache_version": get_cache_version(),
     }

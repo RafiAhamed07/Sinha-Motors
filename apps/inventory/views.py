@@ -1,11 +1,14 @@
 from django.core.paginator import Paginator
 from django.db.models import Count, F, Q
+from django.utils.decorators import method_decorator
 from django.views.generic import DetailView, ListView
 
+from apps.core.cache_utils import cache_page_anonymous
 from apps.inventory.models import BodyType, Brand, Car
 from apps.leads.forms import InquiryForm
 
 
+@method_decorator(cache_page_anonymous(timeout=120), name="dispatch")
 class InventoryView(ListView):
     """Filterable, sortable car inventory with HTMX partial swaps and crawlable fallbacks."""
 
@@ -163,6 +166,7 @@ class InventoryView(ListView):
         return context
 
 
+@method_decorator(cache_page_anonymous(timeout=120), name="dispatch")
 class CarDetailView(DetailView):
     """Car detail page featuring gallery, lightbox, specifications, and WhatsApp CTA."""
 
@@ -182,6 +186,20 @@ class CarDetailView(DetailView):
         # Increment view count
         Car.objects.filter(pk=car.pk).update(view_count=F("view_count") + 1)
         return car
+
+    def render_to_response(self, context, **response_kwargs):
+        response = super().render_to_response(context, **response_kwargs)
+        if (
+            self.object
+            and hasattr(self.object, "updated_at")
+            and self.object.updated_at
+        ):
+            from django.utils.http import http_date
+
+            last_modified_ts = int(self.object.updated_at.timestamp())
+            response.headers["Last-Modified"] = http_date(last_modified_ts)
+            response.headers["ETag"] = f'"{self.object.pk}-{last_modified_ts}"'
+        return response
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
