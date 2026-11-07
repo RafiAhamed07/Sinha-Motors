@@ -38,12 +38,12 @@ Do phases in order. Each phase ends with: tests green · Lighthouse check · adm
 - **Accept:** submit each form → lead in admin; WhatsApp links open with the right text and number.
 
 ## Phase 4 — SEO
-- [ ] `SEOMixin` fields + auto-default title/description builders
-- [ ] Meta/OG/Twitter/canonical/hreflang in `base.html` via block context
-- [ ] JSON-LD builders (AutoDealer, WebSite, Vehicle+Offer, ItemList, BreadcrumbList, FAQPage, Article)
-- [ ] `sitemap.xml` (+ image entries), dynamic `robots.txt`, `Redirect` model + middleware (301)
-- [ ] Verification meta + analytics (GA4/GTM/Pixel) toggles; event tracking for WhatsApp/call/lead
-- [ ] Seed draft blog posts (flagged draft)
+- [x] `SEOMixin` fields + auto-default title/description builders
+- [x] Meta/OG/Twitter/canonical/hreflang in `base.html` via block context
+- [x] JSON-LD builders (AutoDealer, WebSite, Vehicle+Offer, ItemList, BreadcrumbList, FAQPage, Article)
+- [x] `sitemap.xml` (+ image entries), dynamic `robots.txt`, `Redirect` model + middleware (301)
+- [x] Verification meta + analytics (GA4/GTM/Pixel) toggles; event tracking for WhatsApp/call/lead
+- [x] Seed draft blog posts (flagged draft)
 - **Accept:** `06-SEO.md §7` checklist passes; Rich Results Test clean.
 
 ## Phase 5 — Performance & Polish

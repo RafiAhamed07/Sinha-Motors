@@ -1,8 +1,13 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static seo_tags %}
 
 {% block title %}Sell or Trade-In Your Car in Bangladesh | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
 {% block meta_description %}Get a transparent valuation and instant settlement for your car in Dhaka, Bangladesh with Sinha Motors. Fast inspection and hassle-free BRTA transfer.{% endblock %}
+
+{% block structured_data %}
+  {% breadcrumb_jsonld "Home" "/" "Sell Your Car" "/leads/sell-car/" %}
+  {% if faqs %}{% faq_jsonld faqs %}{% endif %}
+{% endblock %}
 
 {% block content %}
 

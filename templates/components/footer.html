@@ -6,11 +6,11 @@
       
       <!-- Showroom Bio -->
       <div class="space-y-5">
-        <a href="{% url 'core:home' %}" class="inline-block" aria-label="{{ site_settings.site_name|default:'Sinha Motors' }} Home">
+        <a href="{% url 'core:home' %}" class="inline-block transition-transform hover:opacity-95" aria-label="{{ site_settings.site_name|default:'Sinha Motors' }} Home">
           {% if site_settings and site_settings.logo %}
-            <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="h-10 w-auto object-contain">
+            <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="h-20 sm:h-24 lg:h-28 w-auto object-contain max-w-[260px] sm:max-w-[320px]" style="max-height: 110px; width: auto;">
           {% else %}
-            <img src="{% static 'img/logo.png' %}" alt="{{ site_settings.site_name|default:'Sinha Motors' }}" class="h-10 w-auto object-contain">
+            <img src="{% static 'img/logo.png' %}" alt="{{ site_settings.site_name|default:'Sinha Motors' }}" class="h-20 sm:h-24 lg:h-28 w-auto object-contain max-w-[260px] sm:max-w-[320px]" style="max-height: 110px; width: auto;">
           {% endif %}
         </a>
         <p class="text-sm leading-relaxed text-silver-300">
@@ -91,7 +91,13 @@
             <svg class="w-5 h-5 text-brand-red-500 shrink-0 mt-0.5" aria-hidden="true">
               <use href="{% static 'icons/sprite.svg' %}#icon-pin"></use>
             </svg>
-            <span>{{ site_settings.address|default:"Dhaka, Bangladesh" }}</span>
+            {% if site_settings.google_maps_url %}
+              <a href="{{ site_settings.google_maps_url }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors">
+                {{ site_settings.address|default:"Plot no, 248 Rd No. 14 Baridhara J Block, Dhaka 1229" }}
+              </a>
+            {% else %}
+              <span>{{ site_settings.address|default:"Plot no, 248 Rd No. 14 Baridhara J Block, Dhaka 1229" }}</span>
+            {% endif %}
           </div>
 
           <div class="flex items-center gap-3">

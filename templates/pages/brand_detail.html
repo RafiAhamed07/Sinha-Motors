@@ -1,8 +1,16 @@
 {% extends "base.html" %}
-{% load static currency_tags %}
+{% load static currency_tags seo_tags %}
 
-{% block title %}{{ brand.meta_title|default:brand.name }} Cars for Sale in Bangladesh | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
-{% block meta_description %}{{ brand.meta_description|default:brand.description }}{% endblock %}
+{% block title %}{{ brand.get_meta_title }}{% endblock %}
+{% block meta_description %}{{ brand.get_meta_description }}{% endblock %}
+{% block canonical %}{% canonical_url brand %}{% endblock %}
+{% block og_url %}{% canonical_url brand %}{% endblock %}
+{% block og_image %}{% if brand.get_og_image_url %}{{ brand.get_og_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+  {% itemlist_jsonld brand.name cars %}
+  {% breadcrumb_jsonld "Home" "/" "Inventory" "/cars/" brand.name brand.get_absolute_url %}
+{% endblock %}
 
 {% block content %}
 
@@ -22,8 +30,12 @@
 
       <div class="flex items-center gap-5 pt-2">
         {% if brand.logo %}
-          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-ink-900 border border-ink-700 p-3 flex items-center justify-center shrink-0 shadow-lg">
-            <img src="{{ brand.logo.url }}" alt="{{ brand.name }} Logo" class="max-h-full max-w-full object-contain">
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-ink-900 border border-ink-700 p-2.5 flex items-center justify-center shrink-0 shadow-lg overflow-hidden">
+            <img src="{{ brand.logo.url }}" alt="{{ brand.name }} Logo" style="max-height: 100%; max-width: 100%; width: auto; height: auto; object-fit: contain; display: block;">
+          </div>
+        {% else %}
+          <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-ink-900 border border-ink-700 p-3 flex items-center justify-center shrink-0 shadow-lg font-heading text-2xl font-bold text-brand-red-500">
+            {{ brand.name|slice:":1" }}
           </div>
         {% endif %}
 

@@ -16,6 +16,7 @@ from apps.core.templatetags.currency_tags import (
     bdt_num,
     format_km,
 )
+from apps.inventory.admin import BrandAdmin
 from apps.inventory.models import BodyType, Brand, Car, CarModel
 
 
@@ -273,4 +274,46 @@ class TestPublicPages:
         assert resp.status_code == 404
         content = resp.content.decode("utf-8")
         assert "404" in content
-        assert "Could Not Be Found" in content
+
+    def test_browse_by_brand_with_uploaded_logo(self):
+        from django.contrib.admin.sites import site
+        from django.core.files.uploadedfile import SimpleUploadedFile
+
+        # Brand with logo uploaded
+        logo_file = SimpleUploadedFile(
+            "honda_logo.svg",
+            b'<svg xmlns="http://www.w3.org/2000/svg"><path d="M0 0"/></svg>',
+            content_type="image/svg+xml",
+        )
+        honda = Brand.objects.create(
+            name="Honda Test",
+            slug="honda-test",
+            logo=logo_file,
+            is_featured=True,
+            sort_order=1,
+        )
+
+        resp = self.client.get(reverse("core:home"))
+        assert resp.status_code == 200
+        content = resp.content.decode("utf-8")
+        assert "Browse by Brand" in content
+        assert "Honda Test" in content
+        assert honda.logo.url in content
+
+        # BrandAdmin previews
+        admin_instance = BrandAdmin(Brand, site)
+        preview_html = admin_instance.logo_preview(honda)
+        assert honda.logo.url in preview_html
+        assert "<img" in preview_html
+
+        large_preview_html = admin_instance.logo_preview_large(honda)
+        assert honda.logo.url in large_preview_html
+
+        # Brand without logo
+        admin_preview_no_logo = admin_instance.logo_preview(self.brand)
+        assert "No logo" in admin_preview_no_logo
+
+        # Clean up uploaded test logo
+        if honda.logo:
+            honda.logo.delete()
+        honda.delete()

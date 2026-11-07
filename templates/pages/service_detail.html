@@ -1,8 +1,15 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static seo_tags %}
 
-{% block title %}{{ service.meta_title|default:service.title }} | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
-{% block meta_description %}{{ service.meta_description|default:service.summary }}{% endblock %}
+{% block title %}{{ service.get_meta_title }}{% endblock %}
+{% block meta_description %}{{ service.get_meta_description }}{% endblock %}
+{% block canonical %}{% canonical_url service %}{% endblock %}
+{% block og_url %}{% canonical_url service %}{% endblock %}
+{% block og_image %}{% if service.get_og_image_url %}{{ service.get_og_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+  {% breadcrumb_jsonld "Home" "/" "Services" "/services/" service.title service.get_absolute_url %}
+{% endblock %}
 
 {% block content %}
 
@@ -86,7 +93,7 @@
       <div class="p-6 rounded-card bg-ink-900/60 border border-ink-800 space-y-3 text-xs">
         <h3 class="font-bold text-white uppercase tracking-wider">Showroom Hotline</h3>
         <p class="text-silver-300">{{ site_settings.phone_display|default:"+880 1711-104469" }}</p>
-        <p class="text-silver-300">{{ site_settings.address|default:"Dhaka, Bangladesh" }}</p>
+        <p class="text-silver-300">{{ site_settings.address|default:"Plot no, 248 Rd No. 14 Baridhara J Block, Dhaka 1229" }}</p>
         <a href="tel:{{ site_settings.whatsapp_number|default:'+8801711104469' }}" class="inline-block pt-2 text-brand-red-500 font-semibold hover:underline">
           Call Directly →
         </a>

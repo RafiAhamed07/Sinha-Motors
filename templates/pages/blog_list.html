@@ -1,8 +1,12 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static seo_tags %}
 
-{% block title %}Automotive Insights & Buying Guides | {{ site_settings.site_name|default:"Sinha Motors" }} Blog{% endblock %}
+{% block title %}Automotive Insights & Guides | {{ site_settings.site_name|default:"Sinha Motors" }} Blog{% endblock %}
 {% block meta_description %}Read expert automotive buying guides, auction grade explanations, and market trends in Bangladesh from the Sinha Motors editorial team.{% endblock %}
+
+{% block structured_data %}
+  {% breadcrumb_jsonld "Home" "/" "Blog" "/blog/" %}
+{% endblock %}
 
 {% block content %}
 
@@ -60,7 +64,7 @@
                    loading="lazy">
             {% else %}
               <div class="w-full h-full flex items-center justify-center bg-ink-950 text-silver-300">
-                <img src="{% static 'img/logo.png' %}" alt="Sinha Motors" class="h-8 w-auto opacity-30 object-contain">
+                <img src="{% static 'img/logo.png' %}" alt="Sinha Motors" class="h-16 sm:h-20 w-auto opacity-50 object-contain" style="max-height: 80px; width: auto;">
               </div>
             {% endif %}
 

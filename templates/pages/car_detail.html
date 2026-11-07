@@ -1,8 +1,21 @@
 {% extends "base.html" %}
-{% load static currency_tags image_tags %}
+{% load static currency_tags image_tags seo_tags %}
 
-{% block title %}{{ car.meta_title|default:car.title }} | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
-{% block meta_description %}{{ car.meta_description }}{% endblock %}
+{% block title %}{{ car.get_meta_title }}{% endblock %}
+{% block meta_description %}{{ car.get_meta_description }}{% endblock %}
+{% block canonical %}{% canonical_url car %}{% endblock %}
+{% block og_title %}{{ car.get_meta_title }}{% endblock %}
+{% block og_description %}{{ car.get_meta_description }}{% endblock %}
+{% block og_url %}{% canonical_url car %}{% endblock %}
+{% block og_image %}{% if car.get_og_image_url %}{{ car.get_og_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+{% block twitter_title %}{{ car.get_meta_title }}{% endblock %}
+{% block twitter_description %}{{ car.get_meta_description }}{% endblock %}
+{% block twitter_image %}{% if car.get_og_image_url %}{{ car.get_og_image_url }}{% else %}{{ block.super }}{% endif %}{% endblock %}
+
+{% block structured_data %}
+  {% vehicle_jsonld car %}
+  {% breadcrumb_jsonld "Home" "/" "Inventory" "/cars/" car.brand.name car.brand.get_absolute_url car.title car.get_absolute_url %}
+{% endblock %}
 
 {% block extra_head %}
   {% if car.cover_image and car.cover_image.image %}
@@ -69,7 +82,7 @@
           {% endfor %}
         {% else %}
           <div class="absolute inset-0 flex flex-col items-center justify-center p-8 text-center">
-            <img src="{% static 'img/logo.png' %}" alt="{{ car.title }}" class="h-12 w-auto opacity-30 mb-3 object-contain">
+            <img src="{% static 'img/logo.png' %}" alt="{{ car.title }}" class="h-24 sm:h-32 w-auto opacity-50 mb-3 object-contain" style="max-height: 120px; width: auto;">
             <span class="text-xs text-silver-300">Showroom photos coming soon</span>
           </div>
         {% endif %}

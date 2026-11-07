@@ -4,10 +4,13 @@ from django.contrib import admin
 from django.urls import include, path
 
 from apps.inventory.views import BrandDetailView
+from apps.seo.views import robots_txt, sitemap_xml
 
 admin_path = getattr(settings, "ADMIN_URL_PATH", "manage/").strip("/")
 
 urlpatterns = [
+    path("robots.txt", robots_txt, name="robots_txt"),
+    path("sitemap.xml", sitemap_xml, name="sitemap_xml"),
     path(f"{admin_path}/", admin.site.urls),
     path("brands/<slug:slug>/", BrandDetailView.as_view(), name="brand_detail"),
     path("cars/", include("apps.inventory.urls", namespace="inventory")),

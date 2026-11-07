@@ -82,6 +82,27 @@ class Post(TimeStampedModel, SEOMixin):
     def get_absolute_url(self) -> str:
         return reverse("blog:post_detail", kwargs={"slug": self.slug})
 
+    def build_default_meta_title(self) -> str:
+        return f"{self.title} | Sinha Motors Blog"[:70]
+
+    def build_default_meta_description(self) -> str:
+        from django.utils.html import strip_tags
+
+        if self.excerpt:
+            return " ".join(self.excerpt.split())[:160]
+        if self.body:
+            clean = " ".join(strip_tags(self.body).split())
+            if clean:
+                return clean[:160]
+        return ""
+
+    def get_og_image_url(self) -> str | None:
+        if self.og_image:
+            return self.og_image.url
+        if self.cover_image:
+            return self.cover_image.url
+        return None
+
     def compute_reading_time(self) -> int:
         words = len(self.body.split())
         return max(1, math.ceil(words / 200))
@@ -97,8 +118,8 @@ class Post(TimeStampedModel, SEOMixin):
             self.reading_time_minutes = self.compute_reading_time()
 
         if not self.meta_title:
-            self.meta_title = f"{self.title} | Sinha Motors Blog"[:70]
-        if not self.meta_description and self.excerpt:
-            self.meta_description = self.excerpt[:160]
+            self.meta_title = self.build_default_meta_title()
+        if not self.meta_description:
+            self.meta_description = self.build_default_meta_description()
 
         super().save(*args, **kwargs)

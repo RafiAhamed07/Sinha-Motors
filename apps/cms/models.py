@@ -263,6 +263,42 @@ class Service(TimeStampedModel, SEOMixin):
     def get_absolute_url(self) -> str:
         return reverse("cms:service_detail", kwargs={"slug": self.slug})
 
+    def build_default_meta_title(self) -> str:
+        return f"{self.title} in Dhaka | Sinha Motors"[:70]
+
+    def build_default_meta_description(self) -> str:
+        from django.utils.html import strip_tags
+
+        if self.summary:
+            return " ".join(self.summary.split())[:160]
+        if self.body:
+            clean = " ".join(strip_tags(self.body).split())
+            if clean:
+                return clean[:160]
+        return (
+            f"Professional {self.title} services by Sinha Motors in Dhaka, Bangladesh."[
+                :160
+            ]
+        )
+
+    def get_og_image_url(self) -> str | None:
+        if self.og_image:
+            return self.og_image.url
+        if self.image:
+            return self.image.url
+        return None
+
+    def save(self, *args, **kwargs):
+        from django.utils.text import slugify
+
+        if not self.slug:
+            self.slug = slugify(self.title)
+        if not self.meta_title:
+            self.meta_title = self.build_default_meta_title()
+        if not self.meta_description:
+            self.meta_description = self.build_default_meta_description()
+        super().save(*args, **kwargs)
+
 
 class Testimonial(TimeStampedModel):
     """Customer review / testimonial."""

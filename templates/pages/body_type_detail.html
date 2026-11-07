@@ -1,8 +1,15 @@
 {% extends "base.html" %}
-{% load static currency_tags %}
+{% load static currency_tags seo_tags %}
 
-{% block title %}{{ body_type.name }} Vehicles for Sale in Bangladesh | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
-{% block meta_description %}{{ body_type.description|default:"Browse our collection of hand-picked premium vehicles." }}{% endblock %}
+{% block title %}{{ body_type.get_meta_title }}{% endblock %}
+{% block meta_description %}{{ body_type.get_meta_description }}{% endblock %}
+{% block canonical %}{% canonical_url body_type %}{% endblock %}
+{% block og_url %}{% canonical_url body_type %}{% endblock %}
+
+{% block structured_data %}
+  {% itemlist_jsonld body_type.name cars %}
+  {% breadcrumb_jsonld "Home" "/" "Inventory" "/cars/" body_type.name body_type.get_absolute_url %}
+{% endblock %}
 
 {% block content %}
 

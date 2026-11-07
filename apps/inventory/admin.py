@@ -279,10 +279,78 @@ class CarAdmin(ModelAdmin):
 
 @admin.register(Brand)
 class BrandAdmin(ModelAdmin):
-    list_display = ["name", "slug", "is_featured", "sort_order", "car_count"]
+    list_display = [
+        "logo_preview",
+        "name",
+        "slug",
+        "is_featured",
+        "sort_order",
+        "car_count",
+    ]
+    list_display_links = ["logo_preview", "name"]
     list_editable = ["is_featured", "sort_order"]
     search_fields = ["name", "description"]
     prepopulated_fields = {"slug": ("name",)}
+    readonly_fields = ["logo_preview_large"]
+
+    fieldsets = (
+        (
+            "Brand Details",
+            {
+                "fields": (
+                    ("name", "slug"),
+                    ("logo", "logo_preview_large"),
+                    ("is_featured", "sort_order"),
+                    "description",
+                )
+            },
+        ),
+        (
+            "Search Engine Optimization (SEO)",
+            {
+                "fields": (
+                    "meta_title",
+                    "meta_description",
+                    "og_image",
+                    "canonical_override",
+                    "noindex",
+                ),
+                "classes": ["collapse"],
+            },
+        ),
+    )
+
+    def logo_preview(self, obj: Brand) -> str:
+        if obj.logo:
+            return format_html(
+                '<div style="background: #111827; padding: 4px 8px; border-radius: 6px; display: inline-flex; align-items: center; justify-content: center; min-width: 48px; height: 32px; border: 1px solid #374151;">'
+                '<img src="{}" style="max-height: 24px; max-width: 64px; object-fit: contain;" alt="{}">'
+                "</div>",
+                obj.logo.url,
+                obj.name,
+            )
+        return format_html(
+            '<div style="background: #1f2937; color: #9ca3af; font-size: 11px; padding: 4px 8px; border-radius: 6px; display: inline-block; border: 1px dashed #4b5563;">No logo</div>'
+        )
+
+    logo_preview.short_description = "Logo"
+
+    def logo_preview_large(self, obj: Brand) -> str:
+        if obj.logo:
+            return format_html(
+                '<div style="background: #0f172a; padding: 16px; border-radius: 8px; display: inline-block; border: 1px solid #334155;">'
+                '<img src="{}" style="max-height: 80px; max-width: 200px; object-fit: contain; display: block;" alt="{}">'
+                '<div style="margin-top: 8px; font-size: 11px; color: #94a3b8;">Uploaded file: {}</div>'
+                "</div>",
+                obj.logo.url,
+                obj.name,
+                obj.logo.name,
+            )
+        return format_html(
+            '<div style="color: #94a3b8; font-size: 12px; font-style: italic;">No logo uploaded yet. Supported formats: PNG, SVG, WebP, JPG.</div>'
+        )
+
+    logo_preview_large.short_description = "Current Logo Preview"
 
     def car_count(self, obj: Brand) -> int:
         return obj.cars.count()
@@ -307,8 +375,34 @@ class CarModelAdmin(ModelAdmin):
 class BodyTypeAdmin(ModelAdmin):
     list_display = ["name", "slug", "icon", "sort_order", "car_count"]
     list_editable = ["sort_order"]
-    search_fields = ["name"]
+    search_fields = ["name", "description"]
     prepopulated_fields = {"slug": ("name",)}
+
+    fieldsets = (
+        (
+            "Body Type Details",
+            {
+                "fields": (
+                    ("name", "slug"),
+                    ("icon", "sort_order"),
+                    "description",
+                )
+            },
+        ),
+        (
+            "Search Engine Optimization (SEO)",
+            {
+                "fields": (
+                    "meta_title",
+                    "meta_description",
+                    "og_image",
+                    "canonical_override",
+                    "noindex",
+                ),
+                "classes": ["collapse"],
+            },
+        ),
+    )
 
     def car_count(self, obj: BodyType) -> int:
         return obj.cars.count()

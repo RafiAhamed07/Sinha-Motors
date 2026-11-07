@@ -1,6 +1,7 @@
+from pathlib import Path
 from typing import Optional
 
-from django.core.validators import MinValueValidator
+from django.core.validators import FileExtensionValidator, MinValueValidator
 from django.db import models
 from django.urls import reverse
 from django.utils import timezone
@@ -14,11 +15,16 @@ class Brand(TimeStampedModel, SEOMixin):
 
     name = models.CharField(max_length=100, unique=True)
     slug = models.SlugField(max_length=120, unique=True)
-    logo = models.ImageField(
+    logo = models.FileField(
         upload_to="brands/",
         blank=True,
         null=True,
-        help_text="Brand emblem / vector badge (PNG/SVG/WebP).",
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=["png", "jpg", "jpeg", "webp", "svg", "avif"]
+            )
+        ],
+        help_text="Brand emblem / vector badge (PNG, SVG, WebP, JPG).",
     )
     description = models.TextField(
         blank=True,
@@ -41,9 +47,45 @@ class Brand(TimeStampedModel, SEOMixin):
     def get_absolute_url(self) -> str:
         return reverse("brand_detail", kwargs={"slug": self.slug})
 
+    def build_default_meta_title(self) -> str:
+        return f"{self.name} Cars for Sale in Bangladesh | Sinha Motors"[:70]
+
+    def build_default_meta_description(self) -> str:
+        from django.utils.html import strip_tags
+
+        if self.description:
+            clean = " ".join(strip_tags(self.description).split())
+            if clean:
+                return clean[:160]
+        return f"Explore premium reconditioned and used {self.name} cars for sale in Bangladesh at Sinha Motors. Verified inspection, genuine auction sheets, and best deals."[
+            :160
+        ]
+
+    def get_og_image_url(self) -> str | None:
+        if self.og_image:
+            return self.og_image.url
+        if self.logo:
+            return self.logo.url
+        return None
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
+        if not self.meta_title:
+            self.meta_title = self.build_default_meta_title()
+        if not self.meta_description:
+            self.meta_description = self.build_default_meta_description()
+        if self.logo and not getattr(self, "_logo_optimized", False):
+            try:
+                from apps.inventory.services import optimize_brand_logo
+
+                optimized = optimize_brand_logo(self.logo)
+                if optimized is not self.logo:
+                    base_name = Path(self.logo.name).name
+                    self.logo.save(base_name, optimized, save=False)
+                self._logo_optimized = True
+            except Exception:
+                pass
         super().save(*args, **kwargs)
 
 
@@ -73,7 +115,7 @@ class CarModel(TimeStampedModel):
         super().save(*args, **kwargs)
 
 
-class BodyType(TimeStampedModel):
+class BodyType(TimeStampedModel, SEOMixin):
     """Vehicle body category (e.g. Sedan, SUV, Microbus, Hatchback)."""
 
     name = models.CharField(max_length=60, unique=True)
@@ -97,9 +139,27 @@ class BodyType(TimeStampedModel):
     def get_absolute_url(self) -> str:
         return reverse("inventory:body_type_detail", kwargs={"slug": self.slug})
 
+    def build_default_meta_title(self) -> str:
+        return f"{self.name} Cars for Sale in Dhaka | Sinha Motors"[:70]
+
+    def build_default_meta_description(self) -> str:
+        from django.utils.html import strip_tags
+
+        if self.description:
+            clean = " ".join(strip_tags(self.description).split())
+            if clean:
+                return clean[:160]
+        return f"Browse quality {self.name} cars for sale in Dhaka, Bangladesh at Sinha Motors. Reliable, verified pre-owned & reconditioned vehicles."[
+            :160
+        ]
+
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.name)
+        if not self.meta_title:
+            self.meta_title = self.build_default_meta_title()
+        if not self.meta_description:
+            self.meta_description = self.build_default_meta_description()
         super().save(*args, **kwargs)
 
 
@@ -388,6 +448,45 @@ class Car(TimeStampedModel, SEOMixin):
         if not self.title:
             self.title = self.build_title()
 
+    def build_default_meta_title(self) -> str:
+        price_text = f"৳{self.price_bdt:,.0f}" if self.price_bdt else "Call for Price"
+        trim_part = f" {self.trim}" if self.trim else ""
+        brand_name = self.brand.name if self.brand else ""
+        model_name = self.model.name if self.model else ""
+        title = f"{self.year} {brand_name} {model_name}{trim_part} for Sale – {price_text} | Sinha Motors"
+        clean = " ".join(title.split())
+        return clean[:70]
+
+    def build_default_meta_description(self) -> str:
+        condition_str = (
+            self.get_condition_display()
+            if hasattr(self, "get_condition_display")
+            else self.condition
+        )
+        trans_str = (
+            self.get_transmission_display()
+            if hasattr(self, "get_transmission_display")
+            else self.transmission
+        )
+        fuel_str = (
+            self.get_fuel_display() if hasattr(self, "get_fuel_display") else self.fuel
+        )
+        brand_name = self.brand.name if self.brand else ""
+        model_name = self.model.name if self.model else ""
+        desc = (
+            f"Buy {self.year} {brand_name} {model_name} in Dhaka, Bangladesh. "
+            f"{condition_str}, {trans_str}, {fuel_str}, {self.mileage_km:,} km. Verified documents & best price at Sinha Motors."
+        )
+        return " ".join(desc.split())[:160]
+
+    def get_og_image_url(self) -> str | None:
+        if self.og_image:
+            return self.og_image.url
+        cover = self.cover_image
+        if cover and cover.image:
+            return cover.image.url
+        return None
+
     def save(self, *args, **kwargs):
         if not self.title:
             self.title = self.build_title()
@@ -406,13 +505,9 @@ class Car(TimeStampedModel, SEOMixin):
 
         # Auto SEO fallbacks if not manually provided
         if not self.meta_title:
-            self.meta_title = f"{self.title} for Sale in Dhaka | Sinha Motors"[:70]
+            self.meta_title = self.build_default_meta_title()
         if not self.meta_description:
-            price_text = (
-                f"BDT {self.price_bdt:,.0f}" if self.price_bdt else "Call for Price"
-            )
-            desc = f"Buy {self.title} ({self.condition.title()}) at Sinha Motors. {price_text}. {self.mileage_km:,} km, {self.fuel.title()}."
-            self.meta_description = desc[:160]
+            self.meta_description = self.build_default_meta_description()
 
         super().save(*args, **kwargs)
 

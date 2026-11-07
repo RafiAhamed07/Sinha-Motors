@@ -60,7 +60,7 @@ class SiteSettingsAdmin(ModelAdmin, SingletonModelAdmin):
                     "email",
                     "address",
                     "opening_hours",
-                    "google_map_embed_url",
+                    ("google_maps_url", "google_map_embed_url"),
                     ("latitude", "longitude"),
                 )
             },

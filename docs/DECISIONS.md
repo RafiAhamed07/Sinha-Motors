@@ -17,3 +17,7 @@ Record every deviation or non-obvious choice here (date · decision · reason ·
 | 2026-11-07 | Multi-file upload via custom MultipleFileField on CarAdmin | Enables showroom staff to drop 10+ car photos in one action rather than individual rows |
 | 2026-11-07 | django-axes login throttling with 5 attempts & 1h lockout | Protects /manage/ admin against brute-force password discovery without third-party auth services |
 | 2026-11-07 | Demo cars tagged with is_demo=True for clean purge_demo management | Keeps demo data strictly isolated from production inventory without risk of accidental record loss |
+| 2026-11-07 | SEOMixin added to BodyType model | Ensures taxonomy pages have complete customizable SEO title/description/OG/canonical overrides in admin |
+| 2026-11-07 | Custom sitemap XML view with Google Image namespace | Native support for `<image:image>` entries on car photos and brand logos to boost Google Image search discovery |
+| 2026-11-07 | RedirectMiddleware with loop detection & query string preservation | Handles 301/302 redirects with query string forwarding while avoiding recursive loops on identical paths |
+| 2026-11-07 | Event tracking dispatcher in analytics.js | Decouples DOM clicks (WhatsApp, call, leads, filters, gallery) from analytics providers (GA4, GTM, Meta Pixel) |

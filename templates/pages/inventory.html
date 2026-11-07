@@ -1,7 +1,13 @@
 {% extends "base.html" %}
-{% load static currency_tags %}
+{% load static currency_tags seo_tags %}
 
-{% block title %}Car Inventory — Browse Hand-Picked Vehicles | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+{% block title %}Cars for Sale in Bangladesh | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+{% block meta_description %}Browse premium and reconditioned cars for sale in Bangladesh at Sinha Motors. Verified documents, genuine auction sheets, and transparent pricing in Dhaka.{% endblock %}
+
+{% block structured_data %}
+  {% itemlist_jsonld "Cars for Sale" object_list %}
+  {% breadcrumb_jsonld "Home" "/" "Inventory" "/cars/" %}
+{% endblock %}
 
 {% block content %}
 
@@ -17,7 +23,7 @@
       </nav>
 
       <h1 class="font-heading text-3xl sm:text-4xl lg:text-5xl font-bold text-white tracking-tight">
-        Showroom Inventory
+        Cars for Sale
       </h1>
       <p class="text-sm sm:text-base text-silver-300 leading-relaxed max-w-2xl">
         Explore our curated selection of premium, reconditioned, and verified pre-owned vehicles currently available in our Dhaka showroom.

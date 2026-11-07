@@ -1,8 +1,14 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static seo_tags %}
 
-{% block title %}{{ page_obj.meta_title|default:page_obj.title }} | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
-{% block meta_description %}{{ page_obj.meta_description }}{% endblock %}
+{% block title %}{{ page_obj.get_meta_title }}{% endblock %}
+{% block meta_description %}{{ page_obj.get_meta_description }}{% endblock %}
+{% block canonical %}{% canonical_url page_obj %}{% endblock %}
+{% block og_url %}{% canonical_url page_obj %}{% endblock %}
+
+{% block structured_data %}
+  {% breadcrumb_jsonld "Home" "/" page_obj.title page_obj.get_absolute_url %}
+{% endblock %}
 
 {% block content %}
 

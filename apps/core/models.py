@@ -20,12 +20,12 @@ class SEOMixin(models.Model):
     meta_title = models.CharField(
         max_length=70,
         blank=True,
-        help_text="Custom meta title (up to ~60-70 chars). Defaults to model title if empty.",
+        help_text="Custom meta title (up to ~60-70 chars). Auto-built if empty.",
     )
     meta_description = models.CharField(
         max_length=160,
         blank=True,
-        help_text="Custom meta description (up to 160 chars). Auto-generated if empty.",
+        help_text="Custom meta description (up to 160 chars). Auto-built if empty.",
     )
     og_image = models.ImageField(
         upload_to="seo/",
@@ -44,6 +44,43 @@ class SEOMixin(models.Model):
 
     class Meta:
         abstract = True
+
+    def get_meta_title(self) -> str:
+        """Return custom meta title or auto-generated default."""
+        if self.meta_title:
+            return self.meta_title
+        return self.build_default_meta_title()
+
+    def get_meta_description(self) -> str:
+        """Return custom meta description or auto-generated default."""
+        if self.meta_description:
+            return self.meta_description
+        return self.build_default_meta_description()
+
+    def build_default_meta_title(self) -> str:
+        """Override in subclasses to provide model-specific title pattern."""
+        return str(self)
+
+    def build_default_meta_description(self) -> str:
+        """Override in subclasses to provide model-specific description."""
+        return ""
+
+    def get_og_image_url(self) -> str | None:
+        """Return custom OG image URL or model fallback."""
+        if self.og_image:
+            return self.og_image.url
+        return None
+
+    def get_canonical_url(self, request=None) -> str:
+        """Return canonical URL override or absolute URL."""
+        if self.canonical_override:
+            return self.canonical_override
+        if hasattr(self, "get_absolute_url"):
+            rel_url = self.get_absolute_url()
+            if request:
+                return request.build_absolute_uri(rel_url)
+            return rel_url
+        return ""
 
 
 class SiteSettings(SingletonModel):
@@ -97,12 +134,18 @@ class SiteSettings(SingletonModel):
     )
     address = models.TextField(
         blank=True,
-        default="Dhaka, Bangladesh",
+        default="Plot no, 248 Rd No. 14 Baridhara J Block, Dhaka 1229",
         help_text="Showroom physical address.",
+    )
+    google_maps_url = models.URLField(
+        blank=True,
+        default="https://maps.app.goo.gl/wQdfFTTecsY8sSQy8",
+        max_length=500,
+        help_text="Direct link to showroom on Google Maps.",
     )
     google_map_embed_url = models.URLField(
         blank=True,
-        default="",
+        default="https://maps.google.com/maps?q=23.8038959,90.4234768&hl=en&z=16&output=embed",
         max_length=500,
         help_text="Google Maps iframe embed source URL.",
     )
@@ -111,6 +154,7 @@ class SiteSettings(SingletonModel):
         decimal_places=6,
         null=True,
         blank=True,
+        default=23.803896,
         help_text="Showroom latitude for structured data.",
     )
     longitude = models.DecimalField(
@@ -118,6 +162,7 @@ class SiteSettings(SingletonModel):
         decimal_places=6,
         null=True,
         blank=True,
+        default=90.423477,
         help_text="Showroom longitude for structured data.",
     )
     opening_hours = models.CharField(
@@ -226,6 +271,51 @@ class SiteSettings(SingletonModel):
     def __str__(self) -> str:
         return f"{self.site_name} Settings"
 
+    def save(self, *args, **kwargs):
+        # Auto-trim transparent borders from uploaded showroom logos
+        for field_name in ["logo", "logo_dark"]:
+            logo_field = getattr(self, field_name, None)
+            if logo_field and not getattr(self, f"_{field_name}_trimmed", False):
+                try:
+                    import io
+                    from pathlib import Path
+
+                    from django.core.files.base import ContentFile
+                    from PIL import Image
+
+                    filename = Path(logo_field.name).name
+                    ext = Path(filename).suffix.lower()
+                    if ext in [".png", ".webp"]:
+                        logo_field.seek(0)
+                        raw = logo_field.read()
+                        with Image.open(io.BytesIO(raw)) as img:
+                            bbox = img.getbbox()
+                            if bbox:
+                                pad = 6
+                                crop_box = (
+                                    max(0, bbox[0] - pad),
+                                    max(0, bbox[1] - pad),
+                                    min(img.width, bbox[2] + pad),
+                                    min(img.height, bbox[3] + pad),
+                                )
+                                if (crop_box[2] - crop_box[0] < img.width * 0.95) or (
+                                    crop_box[3] - crop_box[1] < img.height * 0.95
+                                ):
+                                    cropped = img.crop(crop_box)
+                                    buf = io.BytesIO()
+                                    fmt = "PNG" if ext == ".png" else "WEBP"
+                                    cropped.save(buf, format=fmt, optimize=True)
+                                    buf.seek(0)
+                                    logo_field.save(
+                                        filename,
+                                        ContentFile(buf.read(), name=filename),
+                                        save=False,
+                                    )
+                    setattr(self, f"_{field_name}_trimmed", True)
+                except Exception:
+                    pass
+        super().save(*args, **kwargs)
+
 
 class Page(TimeStampedModel, SEOMixin):
     """Static and legal pages (e.g. Privacy Policy, Terms of Service)."""
@@ -248,9 +338,22 @@ class Page(TimeStampedModel, SEOMixin):
     def save(self, *args, **kwargs):
         if not self.slug:
             self.slug = slugify(self.title)
+        if not self.meta_title:
+            self.meta_title = self.build_default_meta_title()
+        if not self.meta_description and self.body:
+            self.meta_description = self.build_default_meta_description()
         super().save(*args, **kwargs)
 
     def get_absolute_url(self) -> str:
         if self.slug in ["privacy", "terms"]:
             return f"/{self.slug}/"
         return reverse("core:page_detail", kwargs={"slug": self.slug})
+
+    def build_default_meta_title(self) -> str:
+        return f"{self.title} | Sinha Motors"[:70]
+
+    def build_default_meta_description(self) -> str:
+        from django.utils.html import strip_tags
+
+        clean_text = " ".join(strip_tags(self.body).split())
+        return clean_text[:160]

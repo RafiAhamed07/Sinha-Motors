@@ -1,4 +1,4 @@
-{% load static %}
+{% load static seo_tags %}
 <!DOCTYPE html>
 <html lang="en" class="scroll-smooth">
 <head>
@@ -26,61 +26,39 @@
 
   <!-- SEO & Social Meta Block -->
   {% block head_seo %}
-    <title>{% block title %}{{ site_settings.site_name|default:"Sinha Motors" }} — Hand-Picked Cars in Bangladesh{% endblock %}</title>
+    <title>{% block title %}{{ site_settings.site_name|default:"Sinha Motors" }} | Premium Cars in Bangladesh{% endblock %}</title>
     <meta name="description" content="{% block meta_description %}{{ site_settings.default_meta_description|default:'Browse premium and reconditioned cars at Sinha Motors in Bangladesh. Quality vehicles, verified paperwork, and transparent pricing.' }}{% endblock %}">
-    <link rel="canonical" href="{% block canonical %}{{ request.build_absolute_uri }}{% endblock %}">
+    <meta name="robots" content="{% block robots_meta %}{% if noindex or object.noindex or car.noindex or brand.noindex or post.noindex or service.noindex or body_type.noindex or page_obj.noindex %}noindex, follow{% else %}index, follow{% endif %}{% endblock %}">
+    <link rel="canonical" href="{% block canonical %}{% canonical_url %}{% endblock %}">
+    <link rel="alternate" hreflang="en-BD" href="{% block hreflang_bd %}{% canonical_url %}{% endblock %}">
+    <link rel="alternate" hreflang="x-default" href="{% block hreflang_default %}{% canonical_url %}{% endblock %}">
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="{% block og_type %}website{% endblock %}">
     <meta property="og:site_name" content="{{ site_settings.site_name|default:'Sinha Motors' }}">
-    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name|default:'Sinha Motors' }} — Premium Cars in Bangladesh{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}{{ site_settings.site_name|default:'Sinha Motors' }} | Premium Cars in Bangladesh{% endblock %}">
     <meta property="og:description" content="{% block og_description %}{{ site_settings.default_meta_description|default:'Hand-picked cars and honest paperwork. Browse premium reconditioned and used cars in Dhaka, Bangladesh at Sinha Motors.' }}{% endblock %}">
-    <meta property="og:url" content="{{ request.build_absolute_uri }}">
-    {% if site_settings and site_settings.og_default_image %}
-      <meta property="og:image" content="{{ site_settings.og_default_image.url }}">
-    {% else %}
-      <meta property="og:image" content="{% static 'img/logo.png' %}">
-    {% endif %}
+    <meta property="og:url" content="{% block og_url %}{% canonical_url %}{% endblock %}">
+    <meta property="og:image" content="{% block og_image %}{% if site_settings and site_settings.og_default_image %}{{ site_settings.og_default_image.url }}{% else %}{% static 'img/logo.png' %}{% endif %}{% endblock %}">
     <meta property="og:locale" content="en_BD">
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="{% block twitter_title %}{{ site_settings.site_name|default:'Sinha Motors' }}{% endblock %}">
     <meta name="twitter:description" content="{% block twitter_description %}{{ site_settings.default_meta_description }}{% endblock %}">
+    <meta name="twitter:image" content="{% block twitter_image %}{% if site_settings and site_settings.og_default_image %}{{ site_settings.og_default_image.url }}{% else %}{% static 'img/logo.png' %}{% endif %}{% endblock %}">
 
-    <!-- Search Console Verification -->
-    {% if site_settings and site_settings.google_site_verification %}
-      <meta name="google-site-verification" content="{{ site_settings.google_site_verification }}">
-    {% endif %}
-    {% if site_settings and site_settings.bing_verification %}
-      <meta name="msvalidate.01" content="{{ site_settings.bing_verification }}">
-    {% endif %}
+    <!-- Search Engine Verifications -->
+    {% verification_meta %}
 
-    <!-- AutoDealer Structured Data (JSON-LD) -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "AutoDealer",
-      "name": "{{ site_settings.site_name|default:'Sinha Motors' }}",
-      "url": "{{ request.scheme }}://{{ request.get_host }}",
-      "telephone": "{{ site_settings.whatsapp_number|default:'+8801711104469' }}",
-      "address": {
-        "@type": "PostalAddress",
-        "addressLocality": "Dhaka",
-        "addressCountry": "BD",
-        "streetAddress": "{{ site_settings.address|default:'Dhaka, Bangladesh' }}"
-      },
-      "priceRange": "৳৳৳",
-      "sameAs": [
-        {% if site_settings.facebook_url %}"{{ site_settings.facebook_url }}",{% endif %}
-        {% if site_settings.instagram_url %}"{{ site_settings.instagram_url }}",{% endif %}
-        {% if site_settings.youtube_url %}"{{ site_settings.youtube_url }}",{% endif %}
-        {% if site_settings.linkedin_url %}"{{ site_settings.linkedin_url }}",{% endif %}
-        {% if site_settings.tiktok_url %}"{{ site_settings.tiktok_url }}"{% endif %}
-      ]
-    }
-    </script>
+    <!-- Structured Data (JSON-LD) -->
+    {% autodealer_jsonld %}
+    {% website_jsonld %}
+    {% block structured_data %}{% endblock %}
   {% endblock head_seo %}
+
+  <!-- Async Analytics Scripts (GA4, GTM, Pixel) -->
+  {% analytics_scripts %}
 
   {% block extra_head %}{% endblock %}
 </head>
@@ -103,10 +81,11 @@
   <!-- Floating WhatsApp CTA -->
   {% include "components/floating_whatsapp.html" %}
 
-  <!-- Vendor Scripts (Self-Hosted) -->
+  <!-- Vendor & Application Scripts -->
   <script src="{% static 'vendor/htmx.min.js' %}"></script>
   <script src="{% static 'vendor/embla-carousel.umd.js' %}"></script>
   <script src="{% static 'vendor/alpine.min.js' %}" defer></script>
+  <script src="{% static 'js/analytics.js' %}" defer></script>
 
   {% block extra_js %}{% endblock %}
 </body>

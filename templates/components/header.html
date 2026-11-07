@@ -1,14 +1,14 @@
 {% load static %}
-<header class="sticky top-0 z-40 w-full bg-ink-950/90 backdrop-blur border-b border-ink-800/80 transition-all duration-300">
+<header class="sticky top-0 z-40 w-full bg-ink-950/95 backdrop-blur border-b border-ink-800/80 transition-all duration-300">
   <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-    <div class="flex items-center justify-between h-20">
+    <div class="flex items-center justify-between min-h-[84px] sm:min-h-[96px] py-2">
       
       <!-- Logo -->
-      <a href="{% url 'core:home' %}" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-500 rounded-lg p-1" aria-label="{{ site_settings.site_name|default:'Sinha Motors' }} Home">
+      <a href="{% url 'core:home' %}" class="flex items-center gap-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-red-500 rounded-lg py-1 transition-transform hover:opacity-95" aria-label="{{ site_settings.site_name|default:'Sinha Motors' }} Home">
         {% if site_settings and site_settings.logo %}
-          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="h-10 sm:h-12 w-auto object-contain">
+          <img src="{{ site_settings.logo.url }}" alt="{{ site_settings.site_name }}" class="h-16 sm:h-20 lg:h-24 w-auto object-contain max-w-[220px] sm:max-w-[280px] lg:max-w-[320px]" style="max-height: 92px; width: auto;">
         {% else %}
-          <img src="{% static 'img/logo.png' %}" alt="{{ site_settings.site_name|default:'Sinha Motors' }}" class="h-10 sm:h-12 w-auto object-contain">
+          <img src="{% static 'img/logo.png' %}" alt="{{ site_settings.site_name|default:'Sinha Motors' }}" class="h-16 sm:h-20 lg:h-24 w-auto object-contain max-w-[220px] sm:max-w-[280px] lg:max-w-[320px]" style="max-height: 92px; width: auto;">
         {% endif %}
       </a>
 

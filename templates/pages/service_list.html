@@ -1,7 +1,12 @@
 {% extends "base.html" %}
-{% load static %}
+{% load static seo_tags %}
 
-{% block title %}Automotive Services — Financing, Inspection & Pre-Orders | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+{% block title %}Automotive Services in Dhaka | {{ site_settings.site_name|default:"Sinha Motors" }}{% endblock %}
+{% block meta_description %}Explore automotive services from Sinha Motors in Dhaka, Bangladesh: Japanese auction pre-orders, BRTA registration assistance, and bank financing.{% endblock %}
+
+{% block structured_data %}
+  {% breadcrumb_jsonld "Home" "/" "Services" "/services/" %}
+{% endblock %}
 
 {% block content %}
 
