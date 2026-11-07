@@ -16,7 +16,13 @@ class InventoryView(ListView):
     paginate_by = 12
 
     def get_template_names(self):
-        if self.request.headers.get("HX-Request"):
+        # Return partial grid fragment ONLY when explicitly requested by HTMX filter/pagination swaps
+        if (
+            self.request.headers.get("HX-Request")
+            and not self.request.headers.get("HX-Boosted")
+            and self.request.headers.get("HX-Target")
+            in ["inventory-results", "inventory-grid"]
+        ):
             return ["components/inventory_results.html"]
         return ["pages/inventory.html"]
 

@@ -30,11 +30,12 @@ def bump_cache_version() -> int:
 
 
 def build_page_cache_key(request: HttpRequest, prefix: str = "page") -> str:
-    """Build a deterministic cache key based on path, query params, hx-headers, and cache version."""
+    """Build a deterministic cache key based on path, query params, hx-target, and cache version."""
     version = get_cache_version()
     query_string = request.META.get("QUERY_STRING", "")
-    is_hx = "1" if request.headers.get("HX-Request") else "0"
-    raw = f"{request.path}?{query_string}|hx:{is_hx}"
+    target = request.headers.get("HX-Target", "")
+    is_boosted = "1" if request.headers.get("HX-Boosted") else "0"
+    raw = f"{request.path}?{query_string}|target:{target}|boosted:{is_boosted}"
     key_hash = hashlib.md5(raw.encode("utf-8")).hexdigest()
     return f"sinha:{prefix}:v{version}:{key_hash}"
 

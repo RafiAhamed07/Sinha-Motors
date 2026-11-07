@@ -256,7 +256,7 @@ class TestFrontendBudgetsAndAssets:
         assert "view-transition" in css_content
 
     def test_base_template_performance_markers(self, client: Client, db):
-        """base.html must have view-transition meta, preloaded fonts, defer on scripts, hx-boost."""
+        """base.html must have view-transition meta, preloaded fonts, defer on scripts."""
         resp = client.get(reverse("core:home"))
         assert resp.status_code == 200
         content = resp.content.decode("utf-8")
@@ -265,5 +265,33 @@ class TestFrontendBudgetsAndAssets:
         assert 'rel="preload"' in content
         assert "manrope-latin.woff2" in content
         assert "playfair-display-latin.woff2" in content
-        assert 'hx-boost="true"' in content
         assert 'src="/static/js/app.js"' in content
+
+    def test_inventory_full_page_vs_htmx_partial(
+        self, client: Client, sample_inventory_db
+    ):
+        """Inventory must return full page for navigation, and partial only for targeted filter swaps."""
+        # 1. Standard navigation to /cars/ must return the full page with header and filters
+        nav_resp = client.get(reverse("inventory:inventory"))
+        assert nav_resp.status_code == 200
+        assert b"Filter & Search Vehicles" in nav_resp.content
+        assert b"<header" in nav_resp.content
+
+        # 2. HTMX filter swap targetting #inventory-results must return only partial
+        filter_resp = client.get(
+            reverse("inventory:inventory"),
+            HTTP_HX_REQUEST="true",
+            HTTP_HX_TARGET="inventory-results",
+        )
+        assert filter_resp.status_code == 200
+        assert b'id="inventory-results"' in filter_resp.content
+        assert b"<header" not in filter_resp.content
+
+        # 3. Boosted or general navigation with HX-Request must still return full page
+        boost_resp = client.get(
+            reverse("inventory:inventory"),
+            HTTP_HX_REQUEST="true",
+            HTTP_HX_BOOSTED="true",
+        )
+        assert boost_resp.status_code == 200
+        assert b"<header" in boost_resp.content
