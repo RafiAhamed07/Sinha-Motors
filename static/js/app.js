@@ -1,6 +1,6 @@
 /**
  * Sinha Motors - Frontend Performance & Polish Suite
- * - Lenis Smooth Scroll (Desktop Only, non-touch, no reduced motion)
+ * - Native responsive scrolling (no scroll-jacking or artificial smoothing)
  * - Reveal-on-scroll (IntersectionObserver with stagger)
  * - Prefetch on hover/touchstart
  * - HTMX View Transitions configuration
@@ -116,45 +116,5 @@
 
     document.addEventListener("htmx:afterSwap", observeElements);
   })();
-
-  // 4. Lenis Smooth Scroll (Desktop only, fine pointer, non-touch, no reduced motion)
-  (function initLenisDesktop() {
-    const isTouch =
-      "ontouchstart" in window ||
-      navigator.maxTouchPoints > 0 ||
-      window.matchMedia("(pointer: coarse)").matches;
-    const isReduced = window.matchMedia(
-      "(prefers-reduced-motion: reduce)"
-    ).matches;
-    const isDesktop = window.innerWidth >= 1024;
-
-    if (!isTouch && !isReduced && isDesktop) {
-      const script = document.createElement("script");
-      script.src = "/static/vendor/lenis.min.js";
-      script.defer = true;
-      script.onload = function () {
-        if (typeof window.Lenis === "function") {
-          const lenis = new window.Lenis({
-            lerp: 0.1,
-            smoothWheel: true,
-            wheelMultiplier: 1.0,
-            touchMultiplier: 1.0,
-          });
-          window.__lenis = lenis;
-
-          function raf(time) {
-            lenis.raf(time);
-            requestAnimationFrame(raf);
-          }
-          requestAnimationFrame(raf);
-
-          // Recalculate on DOM mutation or HTMX swap
-          document.addEventListener("htmx:afterSwap", function () {
-            lenis.resize();
-          });
-        }
-      };
-      document.body.appendChild(script);
-    }
-  })();
 })();
+

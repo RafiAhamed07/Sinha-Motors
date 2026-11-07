@@ -209,7 +209,6 @@ class TestFrontendBudgetsAndAssets:
             Path("static/vendor/htmx.min.js"),
             Path("static/vendor/alpine.min.js"),
             Path("static/vendor/embla-carousel.umd.js"),
-            Path("static/vendor/lenis.min.js"),
             Path("static/js/app.js"),
             Path("static/js/analytics.js"),
         ]

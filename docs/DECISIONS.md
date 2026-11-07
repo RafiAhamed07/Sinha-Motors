@@ -21,3 +21,4 @@ Record every deviation or non-obvious choice here (date · decision · reason ·
 | 2026-11-07 | Custom sitemap XML view with Google Image namespace | Native support for `<image:image>` entries on car photos and brand logos to boost Google Image search discovery |
 | 2026-11-07 | RedirectMiddleware with loop detection & query string preservation | Handles 301/302 redirects with query string forwarding while avoiding recursive loops on identical paths |
 | 2026-11-07 | Event tracking dispatcher in analytics.js | Decouples DOM clicks (WhatsApp, call, leads, filters, gallery) from analytics providers (GA4, GTM, Meta Pixel) |
+| 2026-11-07 | Native scrolling over Lenis smooth scroll | User feedback: Lenis inertial wheel hijacking felt unnatural and floaty. Restored 100% native browser scrolling and removed global scroll-smooth. |
